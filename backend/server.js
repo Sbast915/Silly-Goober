@@ -37,6 +37,7 @@ const metered = require('./metered');
 const PREFER_METERED = process.env.PREFER_METERED !== '0';
 const chat = require('./chat');
 const CHAT_ENABLED = !!process.env.CHAT_API_SECRET;
+const birthday = require('./birthday');
 
 const ROOM = 'call';
 const TOKEN_TTL_MS = 5 * 60 * 1000;
@@ -95,6 +96,14 @@ function cleanupTokens() {
 setInterval(cleanupTokens, 60 * 1000).unref();
 
 app.use(express.json());
+
+// The photo folder lives under frontend/, so express.static below would hand
+// it to anyone who guessed a filename - no passphrase needed. These are
+// pictures of the two people this site exists to hide, which makes them the
+// most sensitive bytes we serve. Dead-end the public path and serve them only
+// from the token-gated /api/photo route further down.
+app.use('/pibbles', (req, res) => res.status(404).end());
+
 app.use(express.static(path.join(__dirname, '..', 'frontend')));
 
 app.get('/health', (req, res) => res.status(200).send('ok'));
@@ -207,6 +216,33 @@ app.post('/api/session', async (req, res) => {
     iceServers: result.iceServers,
     source: result.source,
     expiresAt: result.expiresAt
+  });
+});
+
+// Room decoration, fetched once when the workspace opens. Deliberately NOT
+// folded into /api/session: that route issues TURN credentials and may call
+// an upstream API, so it is only ever hit when a call actually needs it.
+// This one is a token check and a cached readdir.
+app.post('/api/room', (req, res) => {
+  if (!requireSession(req, res)) return;
+  res.json({ ok: true, birthday: birthday.clientConfig() });
+});
+
+// Birthday photos. Same shape as /api/media: the token comes as a query
+// param because <img> cannot send an Authorization header. The name is
+// matched against the directory listing rather than joined onto a path, so
+// traversal has nothing to hit.
+app.get('/api/photo/:name', (req, res) => {
+  const token = req.query.k || '';
+  const rec = token && tokens.get(token);
+  if (!rec || rec.expires < Date.now()) return res.status(404).end();
+  if (!birthday.isActive()) return res.status(404).end();
+  const hit = birthday.resolvePhoto(req.params.name);
+  if (!hit) return res.status(404).end();
+  res.set('Content-Type', hit.contentType);
+  res.set('Cache-Control', 'private, max-age=86400');
+  res.sendFile(hit.file, (err) => {
+    if (err && !res.headersSent) res.status(404).end();
   });
 });
 
@@ -431,6 +467,16 @@ io.on('connection', (socket) => {
       sender: String((payload && payload.sender) || '').slice(0, 32),
       upTo: Number(payload && payload.upTo) || 0
     });
+  });
+
+  // Birthday confetti sent to the other person. Carries no payload worth
+  // validating beyond the sender's name, and is rate-limited client-side;
+  // worst case here is a peer seeing confetti twice.
+  socket.on('party', () => {
+    if (!assertParticipant(socket)) return;
+    if (!birthday.isActive()) return;
+    const info = presence.get(socket.id) || {};
+    socket.to(ROOM).emit('party', { fromName: info.name || 'Peer' });
   });
 
   socket.on('signal', (payload) => {

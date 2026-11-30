@@ -351,6 +351,13 @@
     }
     if (incomingName) incomingName.textContent = peerName + ' is calling';
     if (incomingSub) incomingSub.textContent = 'Tap to answer';
+
+    // BIRTHDAY: the party hat is a class on the avatar circle, and the
+    // textContent assignments above would not remove it - but which tile
+    // the hat belongs on can change when a profile is switched.
+    if (window.__birthday) {
+      try { window.__birthday.refresh(myId); } catch (e) {}
+    }
   }
   applyIdentity();
 
@@ -490,6 +497,65 @@
       log('ice-config error', err && err.message);
     }
   }
+
+  // ==== BIRTHDAY (remove this block to remove the feature) ================
+  // Loaded lazily and only when the server - which answers /api/session only
+  // to a caller holding a valid session token - says the day is on. Nothing
+  // here is reachable from the cover page.
+  var birthdayLoaded = false;
+
+  // Fetched on room entry, on its own endpoint so the ICE/TURN path is left
+  // exactly as it was. A failure here is silent: the room works without it.
+  async function loadBirthday() {
+    try {
+      var r = await fetch('/api/room', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + (window.__SESSION_KEY || '')
+        },
+        body: '{}'
+      });
+      if (!r.ok) return;
+      var data = await r.json();
+      if (data && data.birthday) setupBirthday(data.birthday);
+    } catch (err) {
+      log('room config unavailable', err && err.message);
+    }
+  }
+
+  function setupBirthday(cfg) {
+    if (birthdayLoaded || !cfg || !cfg.active) return;
+    birthdayLoaded = true;
+    log('birthday mode active, photos=', (cfg.photos || []).length);
+
+    var css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = 'birthday.css';
+    document.head.appendChild(css);
+
+    var s = document.createElement('script');
+    s.src = 'birthday.js';
+    s.onload = function () {
+      if (!window.__birthday) return;
+      window.__birthday.init({
+        cfg: cfg,
+        token: window.__SESSION_KEY || '',
+        meId: myId,
+        sendParty: function () { socket.emit('party'); }
+      });
+    };
+    // A failed load must never take the call app down with it.
+    s.onerror = function () { log('birthday module failed to load'); };
+    document.body.appendChild(s);
+  }
+
+  function party(what) {
+    if (window.__birthday && window.__birthday[what]) {
+      try { window.__birthday[what](); } catch (e) {}
+    }
+  }
+  // ==== /BIRTHDAY =========================================================
 
   async function initMedia() {
     setStatus('Loading camera...', 'connecting');
@@ -787,6 +853,7 @@
         setStatus('Connected', 'connected');
         startCallTimer();
         reportSelectedPair(conn);
+        party('burst');            // BIRTHDAY: celebrate the connection
       } else if (conn.connectionState === 'failed') {
         clearIceTimeout();
         setStatus('Connection failed', 'error');
@@ -878,6 +945,7 @@
   }
 
   async function startCall() {
+    party('dismissSplash');   // BIRTHDAY: get the splash out of the way to call
     if (!localStream) await initMedia();
     t0 = Date.now();
     role = 'caller';
@@ -975,6 +1043,7 @@
     role = 'callee';
     log('accept clicked, becoming CALLEE');
     incomingCall.hidden = true;
+    party('dismissSplash');   // BIRTHDAY: a live call outranks the splash
     if (!localStream) await initMedia();
     await fetchIceConfig();
     log('emitting call-accept');
@@ -1747,8 +1816,12 @@
     setStatus(peerName + ' is calling', 'connecting');
   });
 
+  // BIRTHDAY: confetti the other person fired at us.
+  socket.on('party', function () { party('remotePartyFrom'); });
+
   socket.on('call-accept', async function () {
     log('<- call-accept received (I am caller, my peer accepted)');
+    party('dismissSplash');   // BIRTHDAY: a live call outranks the splash
     if (!localStream) await initMedia();
     await fetchIceConfig();
     log('creating PC as caller');
@@ -3210,5 +3283,6 @@
   socket.on('peer-left', function () { if (isSharing) stopScreenShare(); });
 
   setCallState('idle');
+  loadBirthday();   // BIRTHDAY
   initMedia();
 })();

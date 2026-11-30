@@ -1,0 +1,445 @@
+/* ===========================================================================
+   Birthday mode - everything festive lives here.
+
+   Loaded at runtime by birthday.js, which is itself only loaded after the
+   passphrase check. Nothing in this file is referenced from index.html or
+   notes.js, so the cover page never fetches it.
+
+   To remove the feature entirely: delete this file, frontend/birthday.js,
+   backend/birthday.js and the two blocks marked BIRTHDAY in workspace.js
+   and server.js.
+
+   Z-INDEX CONTRACT - the numbers below are only meaningful because
+   birthday.js mounts the splash and the canvas INSIDE #workspace-view.
+
+   #workspace-view is position:fixed, which makes it a stacking context, so
+   the room's ladder (chat 18, incoming 20, ended 30, lightbox 40,
+   replaced 60, lock 200) lives inside it while the element itself is
+   z-index:auto in the root context. Mount the splash on <body> instead and
+   19 is measured against the ROOT context, which puts it above the whole
+   room - the incoming-call overlay then cannot be tapped at all, whatever
+   number it carries. That was a real, measured failure, not a theory.
+
+     splash  19  - above the room and chat, BELOW the incoming-call overlay
+     canvas  19  - same layer, appended after the splash so it paints on top;
+                   pointer-events:none so it can never swallow a tap
+
+   An incoming call therefore renders over the party and stays usable.
+   =========================================================================== */
+
+/* ---- Confetti / sparkle canvas ---- */
+.bd-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 19;
+  pointer-events: none;   /* never intercept a tap meant for the call UI */
+}
+
+/* ---- Splash ---- */
+.bd-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 19;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(235,69,158,0.22), transparent 55%),
+    radial-gradient(circle at 80% 80%, rgba(88,101,242,0.22), transparent 55%),
+    #16171a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 28px 18px calc(28px + env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
+  font-family: "gg sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  /* Opaque by default and faded out with a transition, never with an
+     animation - the backdrop must never be left half-transparent with the
+     call UI showing through it. Same reasoning as the ENTRANCE ANIMATIONS
+     note below; the content inside does the arriving, not this backdrop. */
+  opacity: 1;
+  transition: opacity 400ms ease-in;
+}
+.bd-splash.is-leaving { opacity: 0; }
+
+/* ---- Title ---- */
+.bd-title {
+  margin: 0;
+  position: relative;   /* lift above .bd-balloons - see note there */
+  z-index: 1;
+  text-align: center;
+  font-size: clamp(30px, 11vw, 78px);
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  line-height: 1.04;
+  text-transform: uppercase;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.28em;
+  max-width: 100%;
+}
+/* ---------------------------------------------------------------------------
+   ENTRANCE ANIMATIONS - read before changing these.
+
+   Nothing here may use a delayed `animation` with `forwards`/`both` fill to
+   become visible. The document animation timeline can be throttled (a
+   backgrounded tab, a slow phone, a browser that pauses compositing), and a
+   stalled clock then leaves the element permanently at its `from` state -
+   which for the Enter button means she physically cannot get into the room.
+   That exact trap already cost this project the press-and-hold unlock
+   gesture, which was rebuilt the same way this is:
+
+     JS timers decide WHEN something is shown (class .bd-in),
+     CSS transitions only decide how prettily it gets there.
+
+   A stalled transition still converges on the resting state, and
+   birthday.js has a 2.5s backstop that force-adds .bd-in to everything.
+   --------------------------------------------------------------------------- */
+.bd-word {
+  /* The shimmer is a background sliding under text-clipped glyphs. Animating
+     background-position costs no layout and no paint of the text itself.
+     It is decorative and infinite, so a throttled clock cannot hide anything. */
+  background: linear-gradient(100deg,
+    #ff8bd0 0%, #ffd56b 22%, #8affc1 44%,
+    #7fb4ff 66%, #d79bff 84%, #ff8bd0 100%);
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: bd-shimmer 5s linear infinite;
+  opacity: 0;
+  transform: translateY(18px) scale(.72) rotate(-4deg);
+  transition: opacity 420ms ease-out,
+              transform 620ms cubic-bezier(.2,1.6,.4,1);
+  will-change: background-position, transform;
+}
+.bd-word.bd-in { opacity: 1; transform: none; }
+
+@keyframes bd-shimmer {
+  from { background-position:   0% 50%; }
+  to   { background-position: 300% 50%; }
+}
+
+.bd-sub {
+  margin: 0;
+  position: relative;   /* lift above .bd-balloons - see note there */
+  z-index: 1;
+  color: #b5bac1;
+  font-size: clamp(13px, 3.6vw, 17px);
+  text-align: center;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 420ms ease-out, transform 420ms ease-out;
+}
+.bd-sub.bd-in { opacity: 1; transform: none; }
+
+/* ---- Balloons ---- */
+.bd-balloons {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  /* Explicit 0 is required, not cosmetic: this layer is positioned and the
+     title/subtitle are static, so without it the balloons paint OVER the
+     text no matter what order they appear in. Every piece of splash content
+     carries `position: relative; z-index: 1` for the same reason. */
+  z-index: 0;
+}
+.bd-balloon {
+  position: absolute;
+  bottom: -26vh;
+  width: 54px;
+  height: 68px;
+  border-radius: 50% 50% 48% 48%;
+  opacity: .85;
+  animation: bd-float linear infinite;
+  will-change: transform;
+}
+/* The knot + string, drawn with pseudo-elements so a balloon is one node. */
+.bd-balloon::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1px;
+  height: 46px;
+  background: linear-gradient(180deg, rgba(255,255,255,.45), transparent);
+}
+.bd-balloon::before {
+  content: '';
+  position: absolute;
+  left: 22%;
+  top: 16%;
+  width: 14px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.3);  /* highlight */
+  filter: blur(2px);
+}
+@keyframes bd-float {
+  from { transform: translateY(0)      rotate(-6deg); }
+  50%  {                               }
+  to   { transform: translateY(-145vh) rotate(6deg); }
+}
+
+/* ---- Photo collage (desktop / tablet) ---- */
+.bd-photos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  max-width: min(880px, 94vw);
+  position: relative;
+  z-index: 1;
+}
+.bd-polaroid {
+  background: #fdfcf8;
+  padding: 7px 7px 24px;
+  border-radius: 3px;
+  box-shadow: 0 10px 26px rgba(0,0,0,.55);
+  transform: rotate(var(--bd-rot, 0deg));
+  animation: bd-bob 6s ease-in-out infinite;
+  animation-delay: var(--bd-bob-delay, 0ms);
+  will-change: transform;
+  flex: 0 0 auto;
+  position: relative;
+}
+.bd-polaroid img {
+  display: block;
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 2px;
+  background: #e6e3db;
+}
+/* A photo that fails to load must not leave a white box with a broken icon:
+   the alt text reads as a caption on the card instead. */
+.bd-polaroid.is-broken img { display: none; }
+.bd-polaroid.is-broken {
+  width: 134px; height: 151px;
+  display: flex; align-items: center; justify-content: center;
+  color: #8a8578; font-size: 26px;
+}
+.bd-polaroid.is-broken::after { content: '🐾'; }
+
+@keyframes bd-bob {
+  0%, 100% { transform: rotate(var(--bd-rot, 0deg)) translateY(0); }
+  50%      { transform: rotate(var(--bd-rot, 0deg)) translateY(-7px); }
+}
+
+/* ---- Photo carousel (phones) ---- */
+.bd-carousel {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  width: 100vw;
+  padding: 6px calc(50vw - 92px);   /* centres the first and last card */
+  position: relative;
+  z-index: 1;
+}
+.bd-carousel::-webkit-scrollbar { display: none; }
+.bd-carousel .bd-polaroid {
+  scroll-snap-align: center;
+  animation: none;                  /* a swiping strip should not also bob */
+}
+.bd-carousel .bd-polaroid img { width: 170px; height: 170px; }
+.bd-carousel .bd-polaroid.is-broken { width: 184px; height: 201px; }
+
+.bd-swipe-hint {
+  position: relative;   /* lift above .bd-balloons - see note there */
+  z-index: 1;
+  color: #72767d;
+  font-size: 12px;
+  letter-spacing: .04em;
+}
+
+/* ---- Enter button ---- */
+.bd-enter {
+  position: relative;
+  z-index: 1;
+  border: 0;
+  border-radius: 999px;
+  padding: 14px 46px;
+  font-size: 16px;
+  font-weight: 700;
+  font-family: inherit;
+  color: #fff;
+  background: linear-gradient(100deg, #eb459e, #8b5cf6 55%, #5865f2);
+  box-shadow: 0 8px 26px rgba(235,69,158,.4);
+  cursor: pointer;
+  min-height: 48px;          /* comfortable touch target */
+  touch-action: manipulation;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 420ms ease-out, transform 420ms ease-out;
+}
+.bd-enter.bd-in { opacity: 1; transform: none; }
+.bd-enter.bd-in:active { transform: scale(.97); }
+
+/* ---- Bunting across the top of the stage ----
+   Absolutely positioned and pointer-events:none on purpose: the stage's
+   height maths was measured carefully for the auto-hiding control bar, and
+   an in-flow strip here would change it. */
+.bd-bunting {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 22px;
+  z-index: 6;
+  pointer-events: none;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  overflow: hidden;
+}
+.bd-flag {
+  width: 0; height: 0;
+  border-left: 11px solid transparent;
+  border-right: 11px solid transparent;
+  border-top: 19px solid var(--bd-flag, #eb459e);
+  transform-origin: top center;
+  animation: bd-sway 3.4s ease-in-out infinite;
+  animation-delay: var(--bd-flag-delay, 0ms);
+  opacity: .9;
+}
+@keyframes bd-sway {
+  0%, 100% { transform: rotate(-4deg); }
+  50%      { transform: rotate(4deg); }
+}
+
+/* ---- Party hat on the birthday person's avatar ----
+   Drawn with ::before / ::after rather than a child element, because
+   applyIdentity() in workspace.js assigns `avatarCircle.textContent = ...`
+   on every identity refresh - which deletes child nodes. Pseudo-elements
+   and classes survive that, a child <div> would silently vanish. */
+.dc-avatar-circle { position: relative; }
+
+.dc-avatar-circle.bd-hat-on::before {   /* cone */
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 7px);
+  width: 0; height: 0;
+  margin-left: -21px;
+  border-left: 21px solid transparent;
+  border-right: 21px solid transparent;
+  border-bottom: 34px solid #eb459e;
+  transform: rotate(-16deg);
+  transform-origin: bottom center;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,.45));
+}
+.dc-avatar-circle.bd-hat-on::after {    /* pom-pom */
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 24px);
+  margin-left: -17px;
+  width: 13px; height: 13px;
+  border-radius: 50%;
+  background: #ffd56b;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 3px rgba(0,0,0,.45));
+}
+/* The avatar shrinks in a dragged PiP tile; the hat has to come with it. */
+.dc-tile.dc-pip .dc-avatar-circle.bd-hat-on::before {
+  margin-left: -11px;
+  border-left-width: 11px; border-right-width: 11px; border-bottom-width: 18px;
+}
+.dc-tile.dc-pip .dc-avatar-circle.bd-hat-on::after {
+  bottom: calc(100% + 13px);
+  margin-left: -9px;
+  width: 8px; height: 8px;
+}
+
+/* ---- Party button in the room header ---- */
+.bd-party-btn {
+  background: transparent;
+  border: 0;
+  color: #ffd56b;
+  font-size: 19px;
+  line-height: 1;
+  width: 32px; height: 32px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  touch-action: manipulation;
+}
+.bd-party-btn:hover { background: #3a3c42; }
+.bd-party-btn:active { transform: scale(.9); }
+.bd-party-btn[disabled] { opacity: .45; cursor: default; }
+
+/* ---------------------------------------------------------------------------
+   Phones: the collage becomes a swipeable carousel and the decoration
+   shrinks so the Enter button is always reachable without scrolling.
+   --------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  /* MEASURED: at 375px the room header is an exact fit without the party
+     button (scrollWidth 375 = clientWidth 375). Adding the button pushes it
+     to 387 and the channel name wraps. Buy the 12px back from the gaps
+     rather than from any existing control, and only while the party is on -
+     hence the body.bd-on scope, which birthday.js adds and nothing else
+     sets. 5 gaps x 4px saved = 20px, comfortably enough. */
+  body.bd-on .dc-header-right { gap: 6px; }
+  body.bd-on .bd-party-btn { width: 28px; }
+
+  .bd-splash { gap: 14px; justify-content: center; }
+  .bd-balloon { width: 40px; height: 50px; }
+  .bd-bunting { height: 17px; }
+  .bd-flag { border-left-width: 8px; border-right-width: 8px; border-top-width: 15px; }
+  .dc-avatar-circle.bd-hat-on::before {
+    margin-left: -16px;
+    border-left-width: 16px; border-right-width: 16px; border-bottom-width: 26px;
+  }
+  .dc-avatar-circle.bd-hat-on::after {
+    bottom: calc(100% + 18px);
+    margin-left: -13px;
+    width: 11px; height: 11px;
+  }
+}
+
+/* Short landscape (phone held sideways mid-call): drop the photos entirely
+   rather than let them push the Enter button off screen. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .bd-splash { gap: 10px; padding: 12px; }
+  .bd-carousel, .bd-photos { display: none; }
+  .bd-swipe-hint { display: none; }
+  .bd-title { font-size: clamp(22px, 7vw, 40px); }
+}
+
+/* ---------------------------------------------------------------------------
+   Reduced motion: keep the party, drop the movement. Everything still
+   renders - it just arrives already in place. birthday.js reads the same
+   media query and skips the confetti canvas entirely.
+   --------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .bd-splash,
+  .bd-splash.is-leaving,
+  .bd-word,
+  .bd-sub,
+  .bd-enter,
+  .bd-polaroid,
+  .bd-balloon,
+  .bd-flag {
+    animation: none !important;
+    transition: none !important;
+  }
+  .bd-word {
+    /* No shimmer sweep, but keep the gradient so the title still reads festive. */
+    background-position: 50% 50%;
+  }
+  /* Everything is simply already there. birthday.js also adds .bd-in
+     immediately when reduced motion is on, so this is belt and braces. */
+  .bd-word, .bd-sub, .bd-enter {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .bd-balloons { display: none; }
+}
