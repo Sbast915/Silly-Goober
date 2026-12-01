@@ -58,7 +58,14 @@
     '    <ul class="dc-presence-list-items" id="presence-list-items"></ul>' +
     '  </div>' +
     '  <div class="dc-tile dc-tile-remote" id="tile-remote" hidden>' +
-    '    <video id="remote-video" autoplay playsinline></video>' +
+    // MUST stay muted. routeRemoteStreams() assigns the SAME MediaStream to
+    // this element and to #remote-audio, and that stream carries the peer's
+    // audio track as well as their video. Unmuted, both elements decode and
+    // render the same audio, so the peer is heard twice, very slightly out
+    // of step - a hollow, comb-filtered echo on every call. #remote-audio is
+    // the one and only element that plays peer audio. (#screen-video is
+    // deliberately NOT muted - shared screen audio rides on that stream.)
+    '    <video id="remote-video" autoplay playsinline muted></video>' +
     '    <div class="dc-tile-avatar" id="remote-avatar-overlay"><div class="dc-avatar-circle" id="remote-avatar-circle">?</div></div>' +
     '    <div class="dc-tile-label" id="remote-tile-label">Peer</div>' +
     '    <button type="button" class="dc-tile-fs" id="fs-remote-btn" title="Fullscreen" aria-label="Fullscreen peer tile">' + ICONS.fullscreen + '</button>' +
@@ -112,9 +119,9 @@
     '    <label for="autolock-select">Auto-lock during calls</label>' +
     '    <select id="autolock-select">' +
     '      <option value="0">Off</option>' +
-    '      <option value="5">After 5 seconds</option>' +
-    '      <option value="10">After 10 seconds</option>' +
-    '      <option value="30">After 30 seconds</option>' +
+    '      <option value="60">After 1 minute</option>' +
+    '      <option value="120">After 2 minutes</option>' +
+    '      <option value="300">After 5 minutes</option>' +
     '    </select>' +
     '  </div>' +
     '  <div class="dc-setting-row">' +
@@ -302,7 +309,7 @@
   var remoteCandCount = 0;
   var wakeLock = null;
   var silentCtx = null;
-  var silentOsc = null;
+  var silentSrc = null;
   var wasInCallBeforeHidden = false;
   var hasLocalMedia = false;
   var hasRemoteMedia = false;
@@ -721,23 +728,41 @@
   }
 
   // ---------- Silent keepalive audio (marginal: reduces suspension odds) ----------
+  //
+  // THIS WAS THE "CONSTANT FAINT BEEP". The original version ran a bare
+  // OscillatorNode - whose default is a 440 Hz sine, a pure tone - into a
+  // gain of 0.0001 and straight on to ctx.destination, with a comment
+  // claiming that was "effectively silent". It is not. 0.0001 is about
+  // -80 dBFS, which is plainly audible on a phone held at call volume in a
+  // quiet room, and it ran for the entire duration of every call.
+  //
+  // A keepalive must never synthesise a tone. This one plays a zero-filled
+  // looping buffer instead: real audio playback as far as the browser's
+  // background-audio heuristics are concerned, but every sample is 0, so
+  // there is nothing to hear even at full volume. The gain is also 0, so
+  // both the source and the path to the speakers are silent independently.
   function startSilentKeepalive() {
     if (silentCtx) return;
     try {
       silentCtx = new (window.AudioContext || window.webkitAudioContext)();
-      silentOsc = silentCtx.createOscillator();
+      // createBuffer returns a zero-filled buffer; we deliberately never
+      // write to it. One second of silence, looped.
+      var buf = silentCtx.createBuffer(1, silentCtx.sampleRate, silentCtx.sampleRate);
+      silentSrc = silentCtx.createBufferSource();
+      silentSrc.buffer = buf;
+      silentSrc.loop = true;
       var gain = silentCtx.createGain();
-      gain.gain.value = 0.0001; // effectively silent, but not zero (some browsers cull zero-gain)
-      silentOsc.connect(gain);
+      gain.gain.value = 0;
+      silentSrc.connect(gain);
       gain.connect(silentCtx.destination);
-      silentOsc.start();
-      log('silent keepalive started');
+      silentSrc.start();
+      log('silent keepalive started (zero-filled buffer)');
     } catch (err) { log('silent keepalive failed', err && err.message); silentCtx = null; }
   }
   function stopSilentKeepalive() {
-    try { if (silentOsc) silentOsc.stop(); } catch (e) {}
+    try { if (silentSrc) silentSrc.stop(); } catch (e) {}
     try { if (silentCtx) silentCtx.close(); } catch (e) {}
-    silentOsc = null;
+    silentSrc = null;
     silentCtx = null;
   }
 
@@ -853,6 +878,7 @@
         setStatus('Connected', 'connected');
         startCallTimer();
         reportSelectedPair(conn);
+        if (noteCallActivity) noteCallActivity('call connected', false);
         party('burst');            // BIRTHDAY: celebrate the connection
       } else if (conn.connectionState === 'failed') {
         clearIceTimeout();
@@ -1406,7 +1432,7 @@
   }
 
   // ---- lock / unlock ----
-  function lockScreen() {
+  function lockScreen(reason) {
     if (isLocked || callState !== 'in-call') return;
     isLocked = true;
     cancelHold();
@@ -1415,7 +1441,13 @@
     lockTimerEl.textContent = callConnectedAt ? formatDuration(Date.now() - callConnectedAt) : '00:00';
     lockOverlay.hidden = false;
     clearAutoLockTimer();            // no point idling while already locked
-    log('screen locked');
+    // Diagnostic: silent unless localStorage notes.diag === '1'. Says WHY it
+    // locked, when, and how long since the last thing that counted as
+    // activity - enough to tell a manual lock from a timer with no input.
+    log('LOCK reason=' + (reason || 'unknown') +
+        ' at=' + new Date().toISOString() +
+        ' idleFor=' + ((Date.now() - lastActivityAt) / 1000).toFixed(1) + 's' +
+        ' lastActivity=' + lastActivityKind);
   }
 
   function unlockScreen(reason) {
@@ -1427,7 +1459,7 @@
     scheduleAutoLock();              // start idling again
   }
 
-  lockBtn.addEventListener('click', function () { lockScreen(); });
+  lockBtn.addEventListener('click', function () { lockScreen('manual button'); });
 
   // ---- press-and-hold to unlock ----
   // Chosen over slide-to-unlock deliberately: a horizontal drag near a
@@ -1505,8 +1537,24 @@
   lockOverlay.addEventListener('dblclick', function (e) { e.preventDefault(); });
 
   // ---- auto-lock ----
+  //
+  // This used to default to 10 SECONDS on any touch device, and only
+  // pointerdown / keydown / wheel counted as activity. In a video call you
+  // look at the screen without touching it, so the timer ran out roughly
+  // every 10 seconds and the screen locked itself over and over.
+  //
+  // It now defaults to OFF everywhere - the manual lock button is the
+  // reliable way to do this and it is one tap - and the shortest timeout
+  // offered is a minute. Anything that shows you are present postpones it:
+  // pointer, touch, mouse movement, keyboard, wheel, scroll, typing, plus
+  // call and chat events. An old stored value of 5/10/30 no longer matches
+  // any option, so the existing selectedIndex guard below migrates those
+  // devices to Off on their own.
   var AUTOLOCK_KEY = 'notes.autolock';
   var autoLockTimer = 0;
+  var lastActivityAt = Date.now();
+  var lastActivityKind = 'page load';
+  var lastRescheduleAt = 0;
 
   function autoLockSeconds() {
     var v = parseInt(autolockSelect.value, 10);
@@ -1523,30 +1571,44 @@
     if (!secs || isLocked || callState !== 'in-call') return;
     autoLockTimer = setTimeout(function () {
       autoLockTimer = 0;
-      if (callState === 'in-call' && !isLocked) {
-        log('auto-lock after ' + secs + 's idle');
-        lockScreen();
-      }
+      if (callState === 'in-call' && !isLocked) lockScreen('idle ' + secs + 's');
     }, secs * 1000);
   }
 
-  // Any deliberate interaction postpones the auto-lock. Bound on the
-  // workspace rather than the document so the lock overlay's own swallowed
-  // events cannot keep resetting it.
-  ['pointerdown', 'keydown', 'wheel'].forEach(function (evt) {
-    callView.addEventListener(evt, function () {
-      if (!isLocked) scheduleAutoLock();
-    }, true);
+  // Single funnel for "the user is still here". Continuous streams like
+  // pointermove and scroll are throttled to one reschedule per second so a
+  // moving mouse does not churn a timer hundreds of times.
+  function noteActivity(kind, continuous) {
+    var now = Date.now();
+    lastActivityAt = now;
+    lastActivityKind = kind;
+    if (isLocked) return;             // the overlay owns input while locked
+    if (continuous && now - lastRescheduleAt < 1000) return;
+    lastRescheduleAt = now;
+    scheduleAutoLock();
+  }
+  // Exposed so call/chat code can report activity without reaching into the
+  // auto-lock internals. `var` matters: this file is strict mode, so a bare
+  // assignment here would throw ReferenceError. It is hoisted to the top of
+  // the module IIFE, and every caller is an event handler that runs after
+  // this line, but they still null-check it.
+  var noteCallActivity = noteActivity;
+
+  // Discrete, deliberate input.
+  ['pointerdown', 'keydown', 'wheel', 'touchstart', 'input', 'change', 'click'].forEach(function (evt) {
+    callView.addEventListener(evt, function () { noteActivity(evt, false); }, true);
+  });
+  // Continuous input: still presence, just throttled.
+  ['pointermove', 'mousemove', 'touchmove', 'scroll'].forEach(function (evt) {
+    callView.addEventListener(evt, function () { noteActivity(evt, true); }, true);
   });
 
   (function initAutoLock() {
     var saved = null;
     try { saved = localStorage.getItem(AUTOLOCK_KEY); } catch (e) {}
-    if (saved === null) {
-      // A phone is where this matters; on a desktop it would just be
-      // annoying, so default it off there.
-      saved = isTouch ? '10' : '0';
-    }
+    // Off by default on every device. Being locked out of a call you are
+    // watching is worse than having to tap the lock button yourself.
+    if (saved === null) saved = '0';
     autolockSelect.value = saved;
     if (autolockSelect.selectedIndex < 0) autolockSelect.value = '0';
   })();
@@ -1884,6 +1946,7 @@
   });
 
   socket.on('media-state', function (msg) {
+    if (noteCallActivity) noteCallActivity('peer media-state', false);
     var cameraOn = !!(msg && msg.camera);
     tileRemote.classList.toggle('dc-cam-off', !cameraOn);
     // When they rotate to landscape their frame is wide, so cropping it to
@@ -2744,6 +2807,9 @@
   });
 
   socket.on('chat-message', function (m) {
+    // An arriving message means something is happening worth looking at;
+    // it must not be possible to get locked out while reading one.
+    if (noteCallActivity) noteCallActivity('chat message', false);
     if (!m) return;
     if (m.sender === myId && settle(m)) return;   // our own echo
     renderMessage(m, false);
