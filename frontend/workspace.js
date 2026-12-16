@@ -27,7 +27,11 @@
     lock: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 1 1 6 0v2H9V6zm3 12a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/></svg>',
     lockBig: '<svg viewBox="0 0 24 24" width="38" height="38" fill="currentColor"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 1 1 6 0v2H9V6zm3 12a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/></svg>',
     micSmall: '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>',
-    micOffSmall: '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.1.9-3.28zM4.27 3L3 4.27l6 6V11a3 3 0 0 0 4.53 2.58l1.09 1.09c-.5.29-1.05.5-1.62.6V19h2v-3.72c.53-.09 1.05-.24 1.53-.44l3.7 3.71 1.27-1.27L4.27 3zM12 3a3 3 0 0 0-3 3v.18l6 6V6a3 3 0 0 0-3-3z"/></svg>'
+    micOffSmall: '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.1.9-3.28zM4.27 3L3 4.27l6 6V11a3 3 0 0 0 4.53 2.58l1.09 1.09c-.5.29-1.05.5-1.62.6V19h2v-3.72c.53-.09 1.05-.24 1.53-.44l3.7 3.71 1.27-1.27L4.27 3zM12 3a3 3 0 0 0-3 3v.18l6 6V6a3 3 0 0 0-3-3z"/></svg>',
+    // Pop-out: a small window stepping out of a larger one. Used for the
+    // floating-mini-call control-bar button; also fits the eventual
+    // system-video-PiP fallback on phones.
+    popOut: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M19 11h-7v7h7v-7zM3 5h8v2H5v12h14v-6h2v8H3V5zm16 0h-6V3h8v8h-2V5z"/></svg>'
   };
 
   callView.innerHTML =
@@ -143,6 +147,10 @@
     '  <button class="dc-ctrl-btn" id="mute-btn" title="Mute">' + ICONS.mic + '</button>' +
     '  <button class="dc-ctrl-btn" id="camera-btn" title="Camera off">' + ICONS.cam + '</button>' +
     '  <button class="dc-ctrl-btn" id="share-btn" title="Share screen">' + ICONS.screen + '</button>' +
+    // Hidden by default: revealed only during an active call AND only on
+    // browsers where some form of Picture-in-Picture (document or video) is
+    // available. Pointless to show a button that would do nothing.
+    '  <button class="dc-ctrl-btn" id="popout-btn" title="Pop out" aria-label="Pop out" hidden>' + ICONS.popOut + '</button>' +
     '  <button class="dc-ctrl-btn dc-ctrl-primary" id="call-btn" title="Call">' + ICONS.call + '</button>' +
     '  <button class="dc-ctrl-btn" id="lock-btn" title="Lock screen" hidden>' + ICONS.lock + '</button>' +
     '  <button class="dc-ctrl-btn dc-ctrl-danger" id="end-btn" title="Hang up" hidden>' + ICONS.hangup + '</button>' +
@@ -216,6 +224,7 @@
   var callBtn = document.getElementById('call-btn');
   var endBtn = document.getElementById('end-btn');
   var cameraBtn = document.getElementById('camera-btn');
+  var popOutBtn = document.getElementById('popout-btn');
   var settingsBtn = document.getElementById('settings-btn');
   var settingsPanel = document.getElementById('settings-panel');
   var tileLocal = document.getElementById('tile-local');
@@ -1115,19 +1124,34 @@
   // ---------- MediaSession API ----------
   // Real browsers (Chrome / Safari) treat pages with an active MediaSession
   // more leniently for background audio. This is best-effort - see notes.
+  //
+  // Metadata is intentionally generic ("Notes", no artist, no artwork): it
+  // shows up in the OS media controls and in Chrome's auto-PiP window title,
+  // and it must not reveal the real app or anyone's name.
   function setupMediaSession() {
     if (!('mediaSession' in navigator) || typeof MediaMetadata === 'undefined') return;
     try {
       navigator.mediaSession.metadata = new MediaMetadata({
-        title: peerName ? 'Call with ' + peerName : 'Private call',
-        artist: myName,
-        album: 'H Calls'
+        title: 'Notes',
+        artist: '',
+        album: '',
+        artwork: []
       });
       navigator.mediaSession.playbackState = 'playing';
       // Provide no-op handlers so the browser knows the app "owns" playback.
       ['play', 'pause', 'stop'].forEach(function (a) {
         try { navigator.mediaSession.setActionHandler(a, function () {}); } catch (e) {}
       });
+      // Chrome's auto-PiP for video conferencing: if an
+      // "enterpictureinpicture" action handler is registered, Chrome may call
+      // it when the user switches tabs or apps during an active call. Older
+      // browsers throw NotSupportedError on the setActionHandler call and we
+      // silently fall back to the visibilitychange and Pop-out paths.
+      try {
+        navigator.mediaSession.setActionHandler('enterpictureinpicture', function () {
+          openFloatingWindow('mediaSession-enter-pip');
+        });
+      } catch (e) { /* older browser - fine */ }
       log('MediaSession registered');
     } catch (err) { log('MediaSession setup failed', err && err.message); }
   }
@@ -1136,6 +1160,7 @@
     try {
       navigator.mediaSession.metadata = null;
       navigator.mediaSession.playbackState = 'none';
+      try { navigator.mediaSession.setActionHandler('enterpictureinpicture', null); } catch (e) {}
     } catch (e) {}
   }
 
@@ -1441,6 +1466,11 @@
     lockTimerEl.textContent = callConnectedAt ? formatDuration(Date.now() - callConnectedAt) : '00:00';
     lockOverlay.hidden = false;
     clearAutoLockTimer();            // no point idling while already locked
+    // The lock is a privacy screen; the floating window would defeat the
+    // purpose of hiding the call under it. Close any open PiP and keep
+    // openFloatingWindow() blocked while isLocked is true.
+    closeFloatingWindow('screen locked');
+    refreshPopOutBtn();
     // Diagnostic: silent unless localStorage notes.diag === '1'. Says WHY it
     // locked, when, and how long since the last thing that counted as
     // activity - enough to tell a manual lock from a timer with no input.
@@ -1457,6 +1487,7 @@
     lockOverlay.hidden = true;
     log('screen unlocked (' + (reason || 'gesture') + ')');
     scheduleAutoLock();              // start idling again
+    refreshPopOutBtn();               // Pop-out is usable again
   }
 
   lockBtn.addEventListener('click', function () { lockScreen('manual button'); });
@@ -2224,106 +2255,346 @@
   document.addEventListener('fullscreenchange', onFullscreenChange);
   document.addEventListener('webkitfullscreenchange', onFullscreenChange);
 
-  // ---------- Floating window when you switch tabs (Zoom-style) ----------
+  // ---------- Floating mini call window (Zoom-style) ----------
   //
-  // Document Picture-in-Picture gives a real always-on-top OS window that
-  // can hold arbitrary DOM, so it can show BOTH cameras. The older
-  // video-element PiP can only ever float one <video>, which is why that
-  // is the fallback rather than the primary path.
+  // Primary path: Document Picture-in-Picture (window.documentPictureInPicture),
+  // an always-on-top OS window that can hold arbitrary DOM, so it can show
+  // BOTH tiles, display names, a voice-activity ring on the speaker, and a
+  // compact mute / camera / hang-up bar wired to the main page's own
+  // handlers. Chromium 116+ only.
   //
-  // Chromium-only (Chrome/Edge 116+). Firefox and Safari have no
-  // equivalent, so on those the feature is simply absent.
+  // Fallback: the older video-element Picture-in-Picture - requestPictureInPicture
+  // on Chrome/Edge/Opera, webkitSetPresentationMode on Safari/iOS. Only Hala's
+  // remote <video> goes into system PiP; the OS draws its own controls there.
+  //
+  // Nothing in the floating window ever mentions the real app name or the
+  // birthday mode: the document title is "Notes" and only Discord-ish
+  // colours are copied across. The user's cover and decoy screens are
+  // untouched.
   var dpip = window.documentPictureInPicture || null;
   var dpipWindow = null;
-  var dpipVideos = [];
+  var dpipDoc = null;
+  var pipParts = null;          // { mainTile, mainVideo, mainLabel, mainAvatar, selfTile, selfVideo, selfLabel, selfAvatar, pipMute, pipCam, pipEnd }
+  var videoPipEl = null;        // the <video> currently in system PiP (fallback)
+  var pipSyncRaf = 0;
   var PIP_KEY = 'notes.view.autopip';
   var autoPipEnabled = true;
   try { autoPipEnabled = localStorage.getItem(PIP_KEY) !== '0'; } catch (e) {}
 
-  function dpipSupported() { return !!(dpip && typeof dpip.requestWindow === 'function'); }
+  function dpipSupported() {
+    return !!(dpip && typeof dpip.requestWindow === 'function');
+  }
 
-  async function openFloatingWindow() {
-    if (!dpipSupported() || dpipWindow || callState !== 'in-call') return;
+  function videoPipSupported() {
+    // Chrome/Edge/Opera: document.pictureInPictureEnabled. iOS Safari:
+    // webkitSetPresentationMode on a <video> element. Firefox has the API
+    // too but only for the user menu (requestPictureInPicture is also there).
+    if (document.pictureInPictureEnabled === true) return true;
+    if (remoteVideo && typeof remoteVideo.webkitSetPresentationMode === 'function') return true;
+    return false;
+  }
+
+  function pipAnySupported() { return dpipSupported() || videoPipSupported(); }
+
+  function pipIsOpen() {
+    if (dpipWindow) return true;
+    if (document.pictureInPictureElement) return true;
+    if (videoPipEl && videoPipEl.webkitPresentationMode === 'picture-in-picture') return true;
+    return false;
+  }
+
+  // Cover and decoy screens are explicitly out of scope.
+  // Also: never float while locked (defeats the lock's purpose), and not
+  // from any non-"in-call" state (ringing, idle, dialling).
+  function canOpenPip() {
+    return callState === 'in-call' && !isLocked && !pipIsOpen();
+  }
+
+  async function openFloatingWindow(reason) {
+    if (!canOpenPip()) return;
+    log('float open reason=', reason || 'unknown');
+    if (dpipSupported()) { await openDpipWindow(); return; }
+    if (videoPipSupported()) { await openVideoPip(); return; }
+  }
+
+  function closeFloatingWindow(reason) {
+    var closed = false;
+    if (dpipWindow) {
+      try { dpipWindow.close(); } catch (e) {}
+      dpipWindow = null; dpipDoc = null; pipParts = null;
+      closed = true;
+    }
+    if (videoPipEl) {
+      try { if (document.exitPictureInPicture) document.exitPictureInPicture(); } catch (e) {}
+      try {
+        if (videoPipEl.webkitSetPresentationMode) videoPipEl.webkitSetPresentationMode('inline');
+      } catch (e) {}
+      videoPipEl = null;
+      closed = true;
+    }
+    if (pipSyncRaf) { cancelAnimationFrame(pipSyncRaf); pipSyncRaf = 0; }
+    if (closed) log('float closed reason=', reason || 'unknown');
+    refreshPopOutBtn();
+  }
+
+  async function openDpipWindow() {
     try {
-      dpipWindow = await dpip.requestWindow({ width: 320, height: 420 });
+      // Width/height are hints: the browser clamps them to sensible bounds.
+      dpipWindow = await dpip.requestWindow({ width: 360, height: 300 });
     } catch (err) {
-      // Needs a recent user gesture; a plain tab switch does not always
-      // count, so this is expected to fail sometimes and must stay quiet.
+      // Needs a recent user gesture OR an "enterpictureinpicture" media
+      // session grant; a plain visibilitychange does not always count,
+      // so this is expected to fail sometimes and must stay quiet.
       log('document PiP refused:', err && err.name, err && err.message);
       dpipWindow = null;
       return;
     }
 
-    var doc = dpipWindow.document;
-    var style = doc.createElement('style');
+    dpipDoc = dpipWindow.document;
+    dpipDoc.title = 'Notes';   // spec: no brand text
+
+    var style = dpipDoc.createElement('style');
+    // Discord-inspired dark palette, scoped to this window.
     style.textContent =
-      'html,body{margin:0;height:100%;background:#1e1f22;font-family:system-ui,sans-serif;}' +
-      '.w{display:flex;flex-direction:column;gap:6px;height:100%;padding:6px;box-sizing:border-box;}' +
-      '.c{position:relative;flex:1 1 0;min-height:0;background:#000;border-radius:8px;overflow:hidden;}' +
-      '.c video{width:100%;height:100%;object-fit:cover;display:block;}' +
-      '.c.me video{transform:scaleX(-1);}' +
-      '.l{position:absolute;left:6px;bottom:6px;font-size:11px;color:#fff;background:rgba(0,0,0,.55);' +
-      'padding:2px 6px;border-radius:4px;}';
-    doc.head.appendChild(style);
+      'html,body{margin:0;height:100%;background:#1e1f22;font-family:' +
+      "'gg sans','Noto Sans',system-ui,sans-serif;color:#dbdee1;overflow:hidden;}" +
+      '.w{position:relative;display:flex;flex-direction:column;height:100%;' +
+      'padding:6px;gap:6px;box-sizing:border-box;}' +
+      '.tile{position:relative;background:#000;border-radius:10px;overflow:hidden;' +
+      'outline:2px solid transparent;transition:outline-color 160ms ease-out;}' +
+      '.tile.main{flex:1 1 0;min-height:0;}' +
+      '.tile.self{position:absolute;right:12px;top:12px;width:96px;height:72px;z-index:2;' +
+      'border:1px solid rgba(255,255,255,.14);box-shadow:0 4px 16px rgba(0,0,0,.45);}' +
+      '.tile video{width:100%;height:100%;object-fit:cover;display:block;background:#000;}' +
+      '.tile.self video{transform:scaleX(-1);}' +
+      '.tile .av{position:absolute;inset:0;display:none;align-items:center;' +
+      'justify-content:center;font-weight:700;color:#fff;font-size:34px;' +
+      'text-transform:uppercase;letter-spacing:0;}' +
+      '.tile.self .av{font-size:18px;}' +
+      '.tile.cam-off .av{display:flex;}' +
+      '.tile.cam-off video{opacity:0;}' +
+      '.tile.speaking{outline-color:#23a559;}' +
+      '.tile .lbl{position:absolute;left:6px;bottom:6px;font-size:11px;color:#fff;' +
+      'background:rgba(0,0,0,.55);padding:2px 6px;border-radius:4px;max-width:70%;' +
+      'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}' +
+      '.tile.self .lbl{font-size:10px;padding:1px 4px;}' +
+      '.bar{display:flex;align-items:center;justify-content:center;gap:10px;' +
+      'padding:8px;background:#232428;border-radius:10px;flex:0 0 auto;}' +
+      '.cb{width:40px;height:40px;border-radius:50%;border:0;background:#3f4147;' +
+      'color:#dbdee1;display:flex;align-items:center;justify-content:center;' +
+      'cursor:pointer;padding:0;transition:background 120ms;}' +
+      '.cb:hover{background:#4a4d55;}' +
+      '.cb.off{background:#f23f43;color:#fff;}' +
+      '.cb.danger{background:#f23f43;color:#fff;}' +
+      '.cb.danger:hover{background:#d9353a;}' +
+      '.cb svg{width:18px;height:18px;}';
+    dpipDoc.head.appendChild(style);
 
-    var wrap = doc.createElement('div');
-    wrap.className = 'w';
-    dpipVideos = [];
+    var root = dpipDoc.createElement('div');
+    root.className = 'w';
 
-    // Cloned elements, never the originals: moving the page's own <video>
-    // into the PiP document would blank the tile behind it.
-    function addPane(srcVideo, label, mine, muted) {
-      if (!srcVideo.srcObject) return;
-      var cell = doc.createElement('div');
-      cell.className = 'c' + (mine ? ' me' : '');
-      var v = doc.createElement('video');
-      v.autoplay = true;
-      v.playsInline = true;
-      v.muted = muted;
-      v.srcObject = srcVideo.srcObject;
-      var l = doc.createElement('div');
-      l.className = 'l';
-      l.textContent = label;
-      cell.appendChild(v);
-      cell.appendChild(l);
-      wrap.appendChild(cell);
-      dpipVideos.push(v);
+    function buildTile(klass) {
+      var t = dpipDoc.createElement('div');
+      t.className = 'tile ' + klass;
+      var v = dpipDoc.createElement('video');
+      v.autoplay = true; v.playsInline = true; v.muted = true;  // audio stays on main page
+      var av = dpipDoc.createElement('div'); av.className = 'av';
+      var lbl = dpipDoc.createElement('div'); lbl.className = 'lbl';
+      t.appendChild(v); t.appendChild(av); t.appendChild(lbl);
+      return { tile: t, video: v, avatar: av, label: lbl };
     }
 
-    addPane(remoteVideo, peerName, false, true);   // audio keeps playing from the main page
-    addPane(screenVideo, screenTileLabel.textContent, false, true);
-    addPane(localVideo, myName, true, true);
-    doc.body.appendChild(wrap);
+    var main = buildTile('main');
+    var self = buildTile('self');
 
-    // Clicking the floating window brings you back to the conversation.
-    doc.body.addEventListener('click', function () {
+    // Compact control bar - same functions as the main page by delegating
+    // to the real buttons' click handlers, so mic/cam state, armed-hangup
+    // and media-state emits all stay single-sourced.
+    var bar = dpipDoc.createElement('div');
+    bar.className = 'bar';
+    function mkCtrl(cls, icon, title, onClick) {
+      var b = dpipDoc.createElement('button');
+      b.type = 'button';
+      b.className = 'cb ' + cls;
+      b.innerHTML = icon;
+      b.title = title; b.setAttribute('aria-label', title);
+      b.addEventListener('click', function (ev) { ev.stopPropagation(); onClick(); });
+      return b;
+    }
+    var pipMute = mkCtrl('mute', ICONS.mic, 'Mute', function () { muteBtn.click(); });
+    var pipCam  = mkCtrl('cam',  ICONS.cam, 'Camera off', function () { cameraBtn.click(); });
+    var pipEnd  = mkCtrl('end danger', ICONS.hangup, 'Hang up', function () { endBtn.click(); });
+
+    bar.appendChild(pipMute);
+    bar.appendChild(pipCam);
+    bar.appendChild(pipEnd);
+
+    root.appendChild(main.tile);
+    root.appendChild(self.tile);
+    root.appendChild(bar);
+    dpipDoc.body.appendChild(root);
+
+    // A click anywhere on the main tile (NOT on a control) is "bring me back".
+    main.tile.addEventListener('click', function () {
       try { window.focus(); } catch (e) {}
-      closeFloatingWindow();
+      closeFloatingWindow('user clicked main tile');
     });
+
+    pipParts = {
+      mainTile: main.tile, mainVideo: main.video, mainLabel: main.label, mainAvatar: main.avatar,
+      selfTile: self.tile, selfVideo: self.video, selfLabel: self.label, selfAvatar: self.avatar,
+      pipMute: pipMute, pipCam: pipCam, pipEnd: pipEnd
+    };
 
     dpipWindow.addEventListener('pagehide', function () {
-      dpipVideos = [];
-      dpipWindow = null;
-      log('document PiP closed');
+      log('document PiP pagehide');
+      dpipWindow = null; dpipDoc = null; pipParts = null;
+      if (pipSyncRaf) { cancelAnimationFrame(pipSyncRaf); pipSyncRaf = 0; }
+      refreshPopOutBtn();
     });
-    log('document PiP opened with', dpipVideos.length, 'panes');
+
+    syncPipTiles();
+    startPipSyncLoop();
+    refreshPopOutBtn();
+    log('document PiP opened');
   }
 
-  function closeFloatingWindow() {
-    if (!dpipWindow) return;
-    try { dpipWindow.close(); } catch (e) {}
-    dpipWindow = null;
-    dpipVideos = [];
-  }
+  // Keep tiles, labels, avatar fallback, voice-activity ring and the control
+  // button icons in sync with the main page. 60fps is overkill but cheap and
+  // automatically pauses when the PiP document itself is hidden.
+  function syncPipTiles() {
+    if (!pipParts || !dpipWindow) return;
 
-  document.addEventListener('visibilitychange', function () {
-    if (!autoPipEnabled || !dpipSupported()) return;
-    if (document.visibilityState === 'hidden') {
-      if (callState === 'in-call') openFloatingWindow();
+    // Main tile source: peer's screen share if they are sharing (and we are
+    // not), otherwise peer's camera. When they haven't joined yet there is
+    // no stream; in that case the avatar placeholder is shown.
+    var peerSharing = !!(remoteScreenStreamId && screenVideo && screenVideo.srcObject && !localScreenStream);
+    var mainStream = peerSharing ? screenVideo.srcObject : (remoteVideo ? remoteVideo.srcObject : null);
+    var mainIsCamOff;
+    if (peerSharing) {
+      mainIsCamOff = false;                              // showing screen pixels
     } else {
-      closeFloatingWindow();
+      mainIsCamOff = !mainStream || tileRemote.classList.contains('dc-cam-off');
+    }
+    if (pipParts.mainVideo.srcObject !== mainStream) {
+      pipParts.mainVideo.srcObject = mainStream;
+      try { pipParts.mainVideo.play().catch(function () {}); } catch (e) {}
+    }
+    pipParts.mainLabel.textContent = peerSharing ? (peerName + "'s screen") : peerName;
+    pipParts.mainAvatar.textContent = initialOf(peerName);
+    pipParts.mainAvatar.style.background = colorForName(peerName);
+    pipParts.mainTile.classList.toggle('cam-off', mainIsCamOff);
+    pipParts.mainTile.classList.toggle('speaking', tileRemote.classList.contains('dc-speaking'));
+
+    // Self tile.
+    var selfStream = (localVideo && localVideo.srcObject) || null;
+    var selfCamOff = !selfStream || tileLocal.classList.contains('dc-cam-off');
+    if (pipParts.selfVideo.srcObject !== selfStream) {
+      pipParts.selfVideo.srcObject = selfStream;
+      try { pipParts.selfVideo.play().catch(function () {}); } catch (e) {}
+    }
+    pipParts.selfLabel.textContent = myName;
+    pipParts.selfAvatar.textContent = initialOf(myName);
+    pipParts.selfAvatar.style.background = colorForName(myName);
+    pipParts.selfTile.classList.toggle('cam-off', selfCamOff);
+    pipParts.selfTile.classList.toggle('speaking', tileLocal.classList.contains('dc-speaking'));
+
+    // Mirror the main buttons' icon and off-state. Reading from the DOM keeps
+    // a single source of truth: whatever the main-page click handler did to
+    // muteBtn / cameraBtn, the PiP shows.
+    var muted = muteBtn.classList.contains('dc-ctrl-off');
+    pipParts.pipMute.classList.toggle('off', muted);
+    pipParts.pipMute.innerHTML = muted ? ICONS.micOff : ICONS.mic;
+    pipParts.pipMute.title = muted ? 'Unmute' : 'Mute';
+    var camOff = cameraBtn.classList.contains('dc-ctrl-off');
+    pipParts.pipCam.classList.toggle('off', camOff);
+    pipParts.pipCam.innerHTML = camOff ? ICONS.camOff : ICONS.cam;
+    pipParts.pipCam.title = camOff ? 'Camera on' : 'Camera off';
+  }
+
+  function startPipSyncLoop() {
+    if (pipSyncRaf) return;
+    var tick = function () {
+      if (!dpipWindow) { pipSyncRaf = 0; return; }
+      syncPipTiles();
+      pipSyncRaf = requestAnimationFrame(tick);
+    };
+    pipSyncRaf = requestAnimationFrame(tick);
+  }
+
+  // Video-element PiP fallback: Hala's camera only. The OS draws the
+  // controls. Standard spec (requestPictureInPicture) or iOS proprietary
+  // (webkitSetPresentationMode).
+  async function openVideoPip() {
+    if (!remoteVideo || !remoteVideo.srcObject) {
+      log('video PiP: no remote stream, nothing to float');
+      return;
+    }
+    try {
+      if (typeof remoteVideo.webkitSetPresentationMode === 'function' && !document.pictureInPictureEnabled) {
+        remoteVideo.webkitSetPresentationMode('picture-in-picture');
+        videoPipEl = remoteVideo;
+        remoteVideo.addEventListener('webkitpresentationmodechanged', onWebkitPipChange);
+      } else if (document.pictureInPictureEnabled && typeof remoteVideo.requestPictureInPicture === 'function') {
+        await remoteVideo.requestPictureInPicture();
+        videoPipEl = remoteVideo;
+        remoteVideo.addEventListener('leavepictureinpicture', onVideoPipLeave, { once: true });
+      }
+      refreshPopOutBtn();
+      log('video PiP opened on remote');
+    } catch (err) {
+      log('video PiP refused:', err && err.name, err && err.message);
+      videoPipEl = null;
+    }
+  }
+  function onVideoPipLeave() { videoPipEl = null; refreshPopOutBtn(); }
+  function onWebkitPipChange() {
+    if (videoPipEl && videoPipEl.webkitPresentationMode !== 'picture-in-picture') {
+      videoPipEl.removeEventListener('webkitpresentationmodechanged', onWebkitPipChange);
+      videoPipEl = null;
+      refreshPopOutBtn();
+    }
+  }
+
+  function refreshPopOutBtn() {
+    if (!popOutBtn) return;
+    var showable = callState === 'in-call' && !isLocked && pipAnySupported() && !pipIsOpen();
+    popOutBtn.hidden = !showable;
+  }
+
+  // User-gesture path: always works as long as some form of PiP is available.
+  if (popOutBtn) {
+    popOutBtn.addEventListener('click', function () {
+      openFloatingWindow('popout button');
+    });
+  }
+
+  // Automatic-open path #1: visibilitychange. Works in Chromium even for
+  // document PiP when combined with the autoplay-of-media session; also
+  // covers the video-PiP fallback on Chrome Android.
+  document.addEventListener('visibilitychange', function () {
+    if (!autoPipEnabled) return;
+    if (!pipAnySupported()) return;
+    if (document.visibilityState === 'hidden') {
+      if (canOpenPip()) openFloatingWindow('visibilitychange hidden');
+    } else {
+      closeFloatingWindow('visibilitychange visible');
     }
   });
+
+  // Automatic-open path #2 is the mediaSession enterpictureinpicture action
+  // handler, registered inside setupMediaSession() above - Chrome calls it
+  // for its own auto-PiP-for-video-conferencing when the user leaves the tab.
+
+  // Recompute button visibility when the call starts or ends. callState is
+  // written by setCallState(); patching that keeps this logic in one place
+  // without me having to find every call site.
+  var _setCallState = setCallState;
+  setCallState = function (s) {
+    _setCallState(s);
+    if (s !== 'in-call') closeFloatingWindow('call state=' + s);
+    refreshPopOutBtn();
+  };
 
   // The toggle is only shown where the feature can actually work, rather
   // than offering a switch that does nothing on Firefox or a phone.
@@ -2331,16 +2602,48 @@
     var row = document.getElementById('autopip-row');
     var toggle = document.getElementById('autopip-toggle');
     if (!row || !toggle) return;
-    if (!dpipSupported()) return;
+    if (!pipAnySupported()) return;
     row.hidden = false;
     toggle.checked = autoPipEnabled;
     toggle.addEventListener('change', function () {
       autoPipEnabled = toggle.checked;
       try { localStorage.setItem(PIP_KEY, autoPipEnabled ? '1' : '0'); } catch (e) {}
-      if (!autoPipEnabled) closeFloatingWindow();
+      if (!autoPipEnabled) closeFloatingWindow('user disabled auto float');
       log('auto floating window ->', autoPipEnabled);
     });
   })();
+
+  // Start with the correct Pop-out visibility for whatever state we booted in.
+  refreshPopOutBtn();
+
+  // Opt-in test hook: only installed when the page was loaded with
+  // window.__NOTES_TEST_HOOKS set to true BEFORE this script ran (e.g. via
+  // puppeteer.evaluateOnNewDocument). In production the flag is never set
+  // and the hook is never attached, so there is no surface area at all.
+  if (typeof window !== 'undefined' && window.__NOTES_TEST_HOOKS === true) {
+    window.__NOTES_PIP = {
+      dpipSupported: dpipSupported,
+      videoPipSupported: videoPipSupported,
+      pipAnySupported: pipAnySupported,
+      pipIsOpen: pipIsOpen,
+      openFloatingWindow: openFloatingWindow,
+      closeFloatingWindow: closeFloatingWindow,
+      refreshPopOutBtn: refreshPopOutBtn,
+      setCallStateForTest: function (s) { setCallState(s); },
+      forceLocked: function (v) { isLocked = !!v; refreshPopOutBtn(); },
+      state: function () {
+        return {
+          callState: callState,
+          isLocked: isLocked,
+          pipIsOpen: pipIsOpen(),
+          popOutHidden: popOutBtn ? popOutBtn.hidden : null,
+          dpipSupported: dpipSupported(),
+          videoPipSupported: videoPipSupported()
+        };
+      }
+    };
+  }
+  // ---------- end floating mini call window ----------
 
   // ---------- Video fit mode (cover / contain / fill) ----------
   var FIT_KEY = 'notes.view.fit';
