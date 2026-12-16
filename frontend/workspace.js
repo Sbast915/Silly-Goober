@@ -31,7 +31,27 @@
     // Pop-out: a small window stepping out of a larger one. Used for the
     // floating-mini-call control-bar button; also fits the eventual
     // system-video-PiP fallback on phones.
-    popOut: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M19 11h-7v7h7v-7zM3 5h8v2H5v12h14v-6h2v8H3V5zm16 0h-6V3h8v8h-2V5z"/></svg>'
+    popOut: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M19 11h-7v7h7v-7zM3 5h8v2H5v12h14v-6h2v8H3V5zm16 0h-6V3h8v8h-2V5z"/></svg>',
+    // Camera flip - circular arrow around a camera body. Used on the local
+    // tile only; cycles facing (user/environment) on phones, cycles the
+    // enumerated camera list on desktop with several webcams attached.
+    flipCamera: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M20 4h-3.17l-1.84-2h-6l-1.83 2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm-4.45 8.2L14 13.4V12a2 2 0 0 0-2-2h-2v-1.5L7.5 11 10 13.5V12h2a.5.5 0 0 1 .5.5v1.4l-1.55-1.2L10 13.5l3 2.5 3-2.5-.45-1.3z"/></svg>',
+    // Pin - a thumbtack. Used on every tile's control row to mark it as the
+    // main stage. Discord's own "pin" icon is close to this shape.
+    pin: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M14 4v5l2 3v2h-5v5l-1 1-1-1v-5H4v-2l2-3V4a1 1 0 0 1-1-1V2h14v1a1 1 0 0 1-1 1h-4z"/></svg>',
+    unpin: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M4 4.27L2.73 3 3 2.73 20.27 20 19 21.27 14.27 16.5 13 16v5l-1 1-1-1v-5H4v-2l2-3V8.27L4 6.27V4.27zM10 5v5l-2 3h1.27L14 8.27V4a1 1 0 0 0 1-1V2h-4v1a1 1 0 0 0-1 1v1z"/></svg>',
+    // Speaker on/off (deafen). Fourth standard voice-chat control after
+    // mic/cam/screen; used in the control bar next to the mic button.
+    speaker: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3 10v4a1 1 0 0 0 1 1h3l4 4V5L7 9H4a1 1 0 0 0-1 1zm13.5 2A4.5 4.5 0 0 0 14 8v8c1.48-.74 2.5-2.26 2.5-4zm-2.5-7v2.07c2.89.86 5 3.54 5 6.93s-2.11 6.07-5 6.93V21c4.01-.91 7-4.49 7-8.75S18.01 4.09 14 3.17V5.07z"/></svg>',
+    speakerOff: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M3.63 3.63L2.36 4.9 7.1 9.63 7 9.73 4 9H4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h3l4 4v-5.73l4.26 4.26c-.68.52-1.48.87-2.26 1.01V21c1.44-.3 2.77-.95 3.86-1.84l1.25 1.25 1.27-1.27L3.63 3.63zM11 5L7.82 8.18 11 11.35V5zm10 7c0 .95-.19 1.86-.52 2.69L17 11.41c.33-.66.5-1.4.5-2.16a4.49 4.49 0 0 0-2.5-4.03v1.77l5 5c.33-.63.52-1.35.52-2.1 0-4.27-3-7.84-7-8.76V3c5.11.9 9 5.35 9 10z"/></svg>',
+    // Chevron for the mic/speaker split-button menus (Discord uses the same
+    // pattern beside its mute button).
+    chevron: '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>',
+    // Resize corner grab affordance, bottom-right of a secondary tile.
+    resizeCorner: '<svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M22 22h-4v-4h4v4zM16 22h-4v-4h4v4zM22 16h-4v-4h4v4z"/></svg>',
+    // Eye - "show other tiles" / "hide other tiles" fullscreen toggle.
+    eye: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 5c-5 0-9.27 3.11-11 7.5C2.73 16.89 7 20 12 20s9.27-3.11 11-7.5C21.27 8.11 17 5 12 5zm0 12.5a5 5 0 1 1 0-10 5 5 0 0 1 0 10zm0-8a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"/></svg>',
+    eyeOff: '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M12 7a5 5 0 0 1 5 5c0 .64-.13 1.26-.36 1.82l2.93 2.93c1.52-1.27 2.71-2.9 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16c.56-.23 1.18-.36 1.82-.36zM2 4.27l2.28 2.28.46.46A11.5 11.5 0 0 0 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42 2.91 2.91 1.27-1.27L3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65a3 3 0 0 0 3 3c.22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53a5 5 0 0 1-5-5c0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16a3 3 0 0 0-3-3l-.17.01z"/></svg>'
   };
 
   callView.innerHTML =
@@ -72,17 +92,30 @@
     '    <video id="remote-video" autoplay playsinline muted></video>' +
     '    <div class="dc-tile-avatar" id="remote-avatar-overlay"><div class="dc-avatar-circle" id="remote-avatar-circle">?</div></div>' +
     '    <div class="dc-tile-label" id="remote-tile-label">Peer</div>' +
-    '    <button type="button" class="dc-tile-fs" id="fs-remote-btn" title="Fullscreen" aria-label="Fullscreen peer tile">' + ICONS.fullscreen + '</button>' +
-    '    <button type="button" class="dc-tile-expand" id="expand-remote-btn" title="Expand" aria-label="Expand peer tile">' + ICONS.expand + '</button>' +
-    '    <button type="button" class="dc-tile-shrink" id="shrink-remote-btn" title="Shrink" aria-label="Shrink peer tile" hidden>' + ICONS.shrink + '</button>' +
+    '    <div class="dc-tile-controls">' +
+    '      <button type="button" class="dc-tile-btn dc-tile-pin" data-pin="remote" title="Pin" aria-label="Pin peer tile">' + ICONS.pin + '</button>' +
+    '      <button type="button" class="dc-tile-btn dc-tile-fs" id="fs-remote-btn" title="Fullscreen" aria-label="Fullscreen peer tile">' + ICONS.fullscreen + '</button>' +
+    '      <button type="button" class="dc-tile-btn dc-tile-expand" id="expand-remote-btn" title="Expand" aria-label="Expand peer tile">' + ICONS.expand + '</button>' +
+    '      <button type="button" class="dc-tile-btn dc-tile-shrink" id="shrink-remote-btn" title="Shrink" aria-label="Shrink peer tile" hidden>' + ICONS.shrink + '</button>' +
+    '    </div>' +
+    '    <div class="dc-tile-resize" data-resize="br" aria-hidden="true">' + ICONS.resizeCorner + '</div>' +
+    '    <div class="dc-tile-resize dc-tile-resize-e" data-resize="e" aria-hidden="true"></div>' +
+    '    <div class="dc-tile-resize dc-tile-resize-s" data-resize="s" aria-hidden="true"></div>' +
     '  </div>' +
     '  <div class="dc-tile dc-tile-local" id="tile-local" hidden>' +
     '    <video id="local-video" autoplay playsinline muted></video>' +
     '    <div class="dc-tile-avatar" id="local-avatar-overlay"><div class="dc-avatar-circle" id="local-avatar-circle">?</div></div>' +
     '    <div class="dc-tile-label" id="local-tile-label">You</div>' +
-    '    <button type="button" class="dc-tile-fs" id="fs-local-btn" title="Fullscreen" aria-label="Fullscreen your tile">' + ICONS.fullscreen + '</button>' +
-    '    <button type="button" class="dc-tile-expand" id="expand-local-btn" title="Expand" aria-label="Expand your tile">' + ICONS.expand + '</button>' +
-    '    <button type="button" class="dc-tile-shrink" id="shrink-local-btn" title="Shrink" aria-label="Shrink your tile" hidden>' + ICONS.shrink + '</button>' +
+    '    <div class="dc-tile-controls">' +
+    '      <button type="button" class="dc-tile-btn dc-tile-flip" id="flip-camera-btn" title="Switch camera" aria-label="Switch camera" hidden>' + ICONS.flipCamera + '</button>' +
+    '      <button type="button" class="dc-tile-btn dc-tile-pin" data-pin="local" title="Pin" aria-label="Pin your tile">' + ICONS.pin + '</button>' +
+    '      <button type="button" class="dc-tile-btn dc-tile-fs" id="fs-local-btn" title="Fullscreen" aria-label="Fullscreen your tile">' + ICONS.fullscreen + '</button>' +
+    '      <button type="button" class="dc-tile-btn dc-tile-expand" id="expand-local-btn" title="Expand" aria-label="Expand your tile">' + ICONS.expand + '</button>' +
+    '      <button type="button" class="dc-tile-btn dc-tile-shrink" id="shrink-local-btn" title="Shrink" aria-label="Shrink your tile" hidden>' + ICONS.shrink + '</button>' +
+    '    </div>' +
+    '    <div class="dc-tile-resize" data-resize="br" aria-hidden="true">' + ICONS.resizeCorner + '</div>' +
+    '    <div class="dc-tile-resize dc-tile-resize-e" data-resize="e" aria-hidden="true"></div>' +
+    '    <div class="dc-tile-resize dc-tile-resize-s" data-resize="s" aria-hidden="true"></div>' +
     '  </div>' +
     // Screen share lives in its OWN tile rather than replacing a camera:
     // a share is an extra source, not a substitute for a face.
@@ -95,10 +128,20 @@
     '      <span class="dc-screen-audio-val" id="screen-volume-val">100%</span>' +
     '    </div>' +
     '    <div class="dc-share-badge" id="share-badge" hidden>SHARING SCREEN</div>' +
-    '    <button type="button" class="dc-tile-fs" id="fs-screen-btn" title="Fullscreen" aria-label="Fullscreen shared screen">' + ICONS.fullscreen + '</button>' +
-    '    <button type="button" class="dc-tile-expand" id="expand-screen-btn" title="Expand" aria-label="Expand shared screen">' + ICONS.expand + '</button>' +
-    '    <button type="button" class="dc-tile-shrink" id="shrink-screen-btn" title="Shrink" aria-label="Shrink shared screen" hidden>' + ICONS.shrink + '</button>' +
+    '    <div class="dc-tile-controls">' +
+    '      <button type="button" class="dc-tile-btn dc-tile-pin" data-pin="screen" title="Pin" aria-label="Pin shared screen">' + ICONS.pin + '</button>' +
+    '      <button type="button" class="dc-tile-btn dc-tile-fs" id="fs-screen-btn" title="Fullscreen" aria-label="Fullscreen shared screen">' + ICONS.fullscreen + '</button>' +
+    '      <button type="button" class="dc-tile-btn dc-tile-expand" id="expand-screen-btn" title="Expand" aria-label="Expand shared screen">' + ICONS.expand + '</button>' +
+    '      <button type="button" class="dc-tile-btn dc-tile-shrink" id="shrink-screen-btn" title="Shrink" aria-label="Shrink shared screen" hidden>' + ICONS.shrink + '</button>' +
+    '    </div>' +
+    '    <div class="dc-tile-resize" data-resize="br" aria-hidden="true">' + ICONS.resizeCorner + '</div>' +
+    '    <div class="dc-tile-resize dc-tile-resize-e" data-resize="e" aria-hidden="true"></div>' +
+    '    <div class="dc-tile-resize dc-tile-resize-s" data-resize="s" aria-hidden="true"></div>' +
     '  </div>' +
+    // Toast line for ephemeral feedback from the tile controls (camera flip
+    // failures, device fall-back notices, pin/unpin confirmations). Sits
+    // above the control bar; auto-hides.
+    '  <div class="dc-tile-toast" id="tile-toast" hidden role="status" aria-live="polite"></div>' +
     '</div>' +
 
     '<div class="dc-status-bar">' +
@@ -107,18 +150,10 @@
     '</div>' +
 
     '<div class="dc-settings" id="settings-panel" hidden>' +
-    '  <div class="dc-setting-row">' +
-    '    <label for="mic-select">Microphone</label>' +
-    '    <select id="mic-select"></select>' +
-    '  </div>' +
-    '  <div class="dc-setting-row">' +
-    '    <label for="camera-select">Camera</label>' +
-    '    <select id="camera-select"></select>' +
-    '  </div>' +
-    '  <div class="dc-setting-row" id="speaker-row" hidden>' +
-    '    <label for="speaker-select">Speaker</label>' +
-    '    <select id="speaker-select"></select>' +
-    '  </div>' +
+    // Microphone and Speaker rows removed - those live on split-button
+    // menus in the control bar now (mic button + chevron, speaker button +
+    // chevron). Camera selector removed too: the "Switch camera" button
+    // on the local tile is the only way to change cameras.
     '  <div class="dc-setting-row">' +
     '    <label for="autolock-select">Auto-lock during calls</label>' +
     '    <select id="autolock-select">' +
@@ -155,11 +190,24 @@
     '    <label for="ring-volume">Alert volume</label>' +
     '    <input type="range" id="ring-volume" min="0" max="100" step="5" />' +
     '  </div>' +
+    '  <div class="dc-setting-row dc-setting-row-action">' +
+    '    <button type="button" class="dc-setting-button" id="reset-layout-btn">Reset layout</button>' +
+    '  </div>' +
     '</div>' +
 
     '<div class="dc-bar-reveal-zone" id="bar-reveal-zone"></div>' +
     '<div class="dc-controls" id="controls-bar">' +
-    '  <button class="dc-ctrl-btn" id="mute-btn" title="Mute">' + ICONS.mic + '</button>' +
+    // Mic / Speaker are split buttons: the main button toggles mute, the
+    // chevron opens the Input/Output menu. The pattern matches Discord's
+    // own voice bar so there is nothing new to learn.
+    '  <div class="dc-ctrl-split" id="mic-split">' +
+    '    <button class="dc-ctrl-btn dc-ctrl-split-main" id="mute-btn" title="Mute" aria-label="Mute microphone">' + ICONS.mic + '</button>' +
+    '    <button class="dc-ctrl-btn dc-ctrl-split-chevron" id="mic-menu-btn" title="Input options" aria-label="Input options" aria-haspopup="true" aria-expanded="false">' + ICONS.chevron + '</button>' +
+    '  </div>' +
+    '  <div class="dc-ctrl-split" id="speaker-split">' +
+    '    <button class="dc-ctrl-btn dc-ctrl-split-main" id="deafen-btn" title="Mute output" aria-label="Mute output">' + ICONS.speaker + '</button>' +
+    '    <button class="dc-ctrl-btn dc-ctrl-split-chevron" id="speaker-menu-btn" title="Output options" aria-label="Output options" aria-haspopup="true" aria-expanded="false">' + ICONS.chevron + '</button>' +
+    '  </div>' +
     '  <button class="dc-ctrl-btn" id="camera-btn" title="Camera off">' + ICONS.cam + '</button>' +
     '  <button class="dc-ctrl-btn" id="share-btn" title="Share screen">' + ICONS.screen + '</button>' +
     // Hidden by default: revealed only during an active call AND only on
@@ -230,7 +278,27 @@
     // (browsers\' autoplay policy after a page reload with no gesture). One
     // tap anywhere on the hint resumes the context. Positioned near the
     // status pill so it never overlaps the call controls.
-    '<div class="dc-ring-hint" id="ring-hint" hidden role="button" tabindex="0">Tap to enable sound</div>';
+    '<div class="dc-ring-hint" id="ring-hint" hidden role="button" tabindex="0">Tap to enable sound</div>' +
+    // Input / Output menus. Mounted inside the view so they sit on top of
+    // the stage without needing portal plumbing, and they close whenever
+    // the control bar does.
+    '<div class="dc-device-menu" id="input-menu" hidden role="menu" aria-label="Input options">' +
+    '  <div class="dc-device-menu-title">Input</div>' +
+    '  <div class="dc-device-menu-list" id="input-menu-list"></div>' +
+    '  <div class="dc-device-menu-meter">' +
+    '    <span class="dc-device-menu-meter-label">Level</span>' +
+    '    <div class="dc-device-meter-bar"><div class="dc-device-meter-fill" id="input-meter-fill"></div></div>' +
+    '  </div>' +
+    '</div>' +
+    '<div class="dc-device-menu" id="output-menu" hidden role="menu" aria-label="Output options">' +
+    '  <div class="dc-device-menu-title">Output</div>' +
+    '  <div class="dc-device-menu-list" id="output-menu-list"></div>' +
+    '  <div class="dc-device-menu-note" id="output-menu-note" hidden>Output follows your phone\'s audio route</div>' +
+    '  <div class="dc-device-menu-vol">' +
+    '    <span class="dc-device-menu-vol-label">Volume</span>' +
+    '    <input type="range" id="output-volume" min="0" max="100" step="1" aria-label="Output volume" />' +
+    '  </div>' +
+    '</div>';
 
   var remoteVideo = document.getElementById('remote-video');
   var remoteAudio = document.getElementById('remote-audio');
@@ -240,17 +308,28 @@
   var incomingCall = document.getElementById('incoming-call');
   var acceptBtn = document.getElementById('accept-btn');
   var declineBtn = document.getElementById('decline-btn');
-  var micSelect = document.getElementById('mic-select');
-  var cameraSelect = document.getElementById('camera-select');
-  var speakerSelect = document.getElementById('speaker-select');
-  var speakerRow = document.getElementById('speaker-row');
+  // Device selects are gone from the settings panel; the split-button
+  // menus below take their place. These DOM refs are the new menus.
   var muteBtn = document.getElementById('mute-btn');
+  var deafenBtn = document.getElementById('deafen-btn');
+  var micMenuBtn = document.getElementById('mic-menu-btn');
+  var speakerMenuBtn = document.getElementById('speaker-menu-btn');
+  var inputMenu = document.getElementById('input-menu');
+  var inputMenuList = document.getElementById('input-menu-list');
+  var inputMeterFill = document.getElementById('input-meter-fill');
+  var outputMenu = document.getElementById('output-menu');
+  var outputMenuList = document.getElementById('output-menu-list');
+  var outputMenuNote = document.getElementById('output-menu-note');
+  var outputVolumeInput = document.getElementById('output-volume');
   var callBtn = document.getElementById('call-btn');
   var endBtn = document.getElementById('end-btn');
   var cameraBtn = document.getElementById('camera-btn');
+  var flipCameraBtn = document.getElementById('flip-camera-btn');
   var popOutBtn = document.getElementById('popout-btn');
   var settingsBtn = document.getElementById('settings-btn');
   var settingsPanel = document.getElementById('settings-panel');
+  var resetLayoutBtn = document.getElementById('reset-layout-btn');
+  var tileToast = document.getElementById('tile-toast');
   var tileLocal = document.getElementById('tile-local');
   var tileRemote = document.getElementById('tile-remote');
   var fitSelect = document.getElementById('fit-select');
@@ -622,124 +701,556 @@
       tileLocal.classList.remove('dc-cam-off');
       setStatus('Ready to go!', 'ready');
       refreshStage();
-      await populateDeviceLists();
+      applyMirrorForTrack(localStream.getVideoTracks()[0]);
+      await refreshDeviceState();
     } catch (err) {
       log('getUserMedia error', err && err.name, err && err.message);
       setStatus('Camera/mic permission needed', 'error');
     }
   }
 
-  async function populateDeviceLists() {
-    var devices = await navigator.mediaDevices.enumerateDevices();
-    var mics = devices.filter(function (d) { return d.kind === 'audioinput'; });
-    var cams = devices.filter(function (d) { return d.kind === 'videoinput'; });
-    var speakers = devices.filter(function (d) { return d.kind === 'audiooutput'; });
+  // --------------------------------------------------------------------
+  // Devices (inputs + outputs)
+  //
+  // Design:
+  //   - One enumerateDevices() call, split three ways. Mics and speakers
+  //     feed the Input/Output menus; cameras feed the flip-button logic
+  //     (cycle facingMode first, enumerate only as a fall-back).
+  //   - Selected IDs are remembered in localStorage per kind. They are
+  //     reapplied whenever the device is present on the next call to
+  //     refreshDeviceState(); when it disappears (AirPods walked away),
+  //     the "default" fallback kicks in and a short toast explains.
+  //   - Labels are hidden until getUserMedia has succeeded once (browser
+  //     privacy). We re-enumerate after initMedia so the menus have real
+  //     names on first open.
+  //
+  // Nothing here uses setSinkId as a stealth volume control; mic-mute
+  // and output-mute are two SEPARATE paths with no shared state, which
+  // addresses the user's "mic also mutes the output" question. The two
+  // mute booleans ride on separate buttons and never cross.
+  // --------------------------------------------------------------------
+  var MIC_DEVICE_KEY     = 'notes.audio.inputDeviceId';
+  var SPEAKER_DEVICE_KEY = 'notes.audio.outputDeviceId';
+  var CAMERA_FACING_KEY  = 'notes.video.facing';          // 'user' | 'environment'
+  var CAMERA_DEVICE_KEY  = 'notes.video.deviceId';
+  var OUTPUT_VOLUME_KEY  = 'notes.audio.outputVolume';
+  var OUTPUT_MUTED_KEY   = 'notes.audio.outputMuted';
+  var deviceCache = { mics: [], cams: [], speakers: [] };
+  var selectedMicId = '';
+  var selectedSpeakerId = '';
+  var outputVolume = 1;
+  var outputMuted = false;
+  try { selectedMicId     = localStorage.getItem(MIC_DEVICE_KEY)     || ''; } catch (e) {}
+  try { selectedSpeakerId = localStorage.getItem(SPEAKER_DEVICE_KEY) || ''; } catch (e) {}
+  try {
+    var ov = parseFloat(localStorage.getItem(OUTPUT_VOLUME_KEY));
+    if (!isNaN(ov) && ov >= 0 && ov <= 1) outputVolume = ov;
+  } catch (e) {}
+  try { outputMuted = localStorage.getItem(OUTPUT_MUTED_KEY) === '1'; } catch (e) {}
 
-    var currentAudio = localStream && localStream.getAudioTracks()[0];
-    var currentVideo = localStream && localStream.getVideoTracks()[0];
-    var currentAudioId = currentAudio ? (currentAudio.getSettings().deviceId || '') : '';
-    var currentVideoId = currentVideo ? (currentVideo.getSettings().deviceId || '') : '';
+  function diagLog() {
+    var on = false;
+    try { on = localStorage.getItem('notes.diag') === '1'; } catch (e) {}
+    if (!on) return;
+    log.apply(null, ['DIAG'].concat([].slice.call(arguments)));
+  }
 
-    micSelect.innerHTML = '';
-    mics.forEach(function (d, i) {
-      var opt = document.createElement('option');
-      opt.value = d.deviceId;
-      opt.textContent = d.label || ('Microphone ' + (i + 1));
-      micSelect.appendChild(opt);
-    });
-    if (currentAudioId) micSelect.value = currentAudioId;
-
-    cameraSelect.innerHTML = '';
-    cams.forEach(function (d, i) {
-      var opt = document.createElement('option');
-      opt.value = d.deviceId;
-      opt.textContent = d.label || ('Camera ' + (i + 1));
-      cameraSelect.appendChild(opt);
-    });
-    if (currentVideoId) cameraSelect.value = currentVideoId;
-
-    // Speaker select only shown if the platform actually supports setSinkId
-    var canSetSink = typeof remoteAudio.setSinkId === 'function' && speakers.length > 0;
-    if (canSetSink) {
-      speakerRow.hidden = false;
-      speakerSelect.innerHTML = '';
-      speakers.forEach(function (d, i) {
-        var opt = document.createElement('option');
-        opt.value = d.deviceId;
-        opt.textContent = d.label || ('Output ' + (i + 1));
-        speakerSelect.appendChild(opt);
-      });
-    } else {
-      speakerRow.hidden = true;
+  async function enumerateAll() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+      return { mics: [], cams: [], speakers: [] };
     }
+    var devices;
+    try { devices = await navigator.mediaDevices.enumerateDevices(); }
+    catch (err) { log('enumerateDevices failed', err && err.message); return { mics: [], cams: [], speakers: [] }; }
+    var result = {
+      mics:     devices.filter(function (d) { return d.kind === 'audioinput';  }),
+      cams:     devices.filter(function (d) { return d.kind === 'videoinput';  }),
+      speakers: devices.filter(function (d) { return d.kind === 'audiooutput'; })
+    };
+    diagLog('devices mics=' + result.mics.length + ' cams=' + result.cams.length + ' spk=' + result.speakers.length);
+    diagLog('devices labels', JSON.stringify(devices.map(function (d) { return d.kind + ':' + (d.label || '<empty>'); })));
+    return result;
   }
 
-  // ---------- Device change (AirPods plugged in mid-call, etc.) ----------
+  async function refreshDeviceState() {
+    deviceCache = await enumerateAll();
+    renderInputMenu();
+    renderOutputMenu();
+    refreshFlipCameraBtn();
+    applyRememberedOutput();     // in case the remembered speaker reappeared
+  }
+
   if (navigator.mediaDevices && typeof navigator.mediaDevices.addEventListener === 'function') {
-    navigator.mediaDevices.addEventListener('devicechange', function () {
-      log('EVENT devicechange - repopulating device lists');
-      populateDeviceLists().catch(function (err) { log('devicechange repop error', err && err.message); });
+    navigator.mediaDevices.addEventListener('devicechange', async function () {
+      log('EVENT devicechange');
+      await refreshDeviceState();
+      // Selected input/output disappeared? Fall back to default and toast.
+      var current = localStream && localStream.getAudioTracks()[0];
+      var activeMicId = current ? (current.getSettings().deviceId || '') : '';
+      if (selectedMicId && !deviceCache.mics.some(function (m) { return m.deviceId === selectedMicId; })) {
+        showTileToast('Microphone disconnected, switched to default');
+        selectedMicId = '';
+        try { localStorage.removeItem(MIC_DEVICE_KEY); } catch (e) {}
+        if (activeMicId !== '') switchMicTo('').catch(function () {});
+      }
+      if (selectedSpeakerId && !deviceCache.speakers.some(function (s) { return s.deviceId === selectedSpeakerId; })) {
+        showTileToast('Speaker disconnected, switched to default');
+        selectedSpeakerId = '';
+        try { localStorage.removeItem(SPEAKER_DEVICE_KEY); } catch (e) {}
+        applyRememberedOutput();
+      }
     });
   }
 
-  micSelect.addEventListener('change', async function () {
-    var deviceId = micSelect.value;
-    if (!deviceId) return;
-    try {
-      var newStream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          deviceId: { exact: deviceId },
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true
+  // --- Input mute (mic): only touches track.enabled ---
+  // --- Output mute (speaker): only touches playback elements ---
+  // They share NOTHING. This is the fix for the "mic also mutes output"
+  // confusion - that was really the absence of an output control, so the
+  // user had no other button to press.
+  function applyOutputMute() {
+    var effectiveVolume = outputMuted ? 0 : outputVolume;
+    try { remoteAudio.muted  = outputMuted; remoteAudio.volume  = effectiveVolume; } catch (e) {}
+    try { remoteVideo.muted  = true;       /* remoteVideo always muted - routeRemoteStreams note */ } catch (e) {}
+    // Screen-share audio: the user has their own volume slider for this on
+    // the screen tile; route mute through the same gate, but keep its
+    // volume preference independent.
+    if (!localScreenStream) {
+      try {
+        if (outputMuted) {
+          screenVideo.muted = true;
+        } else {
+          // Hand screen volume back to its own controller.
+          applyScreenVolume();
         }
-      });
+      } catch (e) {}
+    }
+    // Ring sounds never go through these elements, they have their own
+    // master gain. Spec says output mute is for call audio only.
+    paintDeafenBtn();
+  }
+
+  function paintDeafenBtn() {
+    if (!deafenBtn) return;
+    deafenBtn.classList.toggle('dc-ctrl-off', outputMuted);
+    deafenBtn.innerHTML = outputMuted ? ICONS.speakerOff : ICONS.speaker;
+    deafenBtn.title = outputMuted ? 'Unmute output' : 'Mute output';
+    deafenBtn.setAttribute('aria-pressed', String(outputMuted));
+  }
+
+  function applyRememberedOutput() {
+    if (outputVolumeInput) outputVolumeInput.value = Math.round(outputVolume * 100);
+    applyOutputMute();
+    applySpeakerSink(selectedSpeakerId);
+  }
+
+  async function applySpeakerSink(deviceId) {
+    if (typeof remoteAudio.setSinkId !== 'function') return;
+    try {
+      await remoteAudio.setSinkId(deviceId || '');
+      if (typeof remoteVideo.setSinkId === 'function') await remoteVideo.setSinkId(deviceId || '');
+      if (typeof screenVideo.setSinkId === 'function') await screenVideo.setSinkId(deviceId || '');
+      // Ring-sound AudioContext routing - only if the browser implements it
+      // (Chromium 110+ experimental; unsupported in most browsers today).
+      if (ringCtx && typeof ringCtx.setSinkId === 'function') {
+        try { await ringCtx.setSinkId(deviceId || ''); } catch (e) { log('ringCtx setSinkId error', e && e.message); }
+      }
+      log('setSinkId ->', deviceId || '(default)');
+    } catch (err) { log('setSinkId error', err && err.message); }
+  }
+
+  async function switchMicTo(deviceId) {
+    if (!localStream) return;
+    var constraints = { audio: {
+      echoCancellation: true,
+      noiseSuppression: true,
+      autoGainControl: true
+    } };
+    if (deviceId) constraints.audio.deviceId = { exact: deviceId };
+    try {
+      var newStream = await navigator.mediaDevices.getUserMedia(constraints);
       var newTrack = newStream.getAudioTracks()[0];
       var oldTrack = localStream.getAudioTracks()[0];
+      // Preserve mute state across the swap - if the mic was muted before,
+      // the new track must land in the same muted state.
+      if (oldTrack) newTrack.enabled = oldTrack.enabled;
       if (oldTrack) { localStream.removeTrack(oldTrack); oldTrack.stop(); }
       localStream.addTrack(newTrack);
       if (pc) {
         var sender = pc.getSenders().find(function (s) { return s.track && s.track.kind === 'audio'; });
-        if (sender) sender.replaceTrack(newTrack);
+        if (sender) await sender.replaceTrack(newTrack);
       }
+      selectedMicId = deviceId || '';
+      try { localStorage.setItem(MIC_DEVICE_KEY, selectedMicId); } catch (e) {}
+      renderInputMenu();
+      diagLog('mic active ->', deviceId || '(default)');
     } catch (err) {
       log('mic switch error', err && err.message);
-      setStatus('Could not switch microphone', 'error');
+      showTileToast('Could not switch microphone');
     }
-  });
+  }
 
-  cameraSelect.addEventListener('change', async function () {
-    var deviceId = cameraSelect.value;
-    if (!deviceId) return;
-    try {
-      var newStream = await navigator.mediaDevices.getUserMedia({
-        video: { deviceId: { exact: deviceId } }
+  function renderInputMenu() {
+    if (!inputMenuList) return;
+    inputMenuList.innerHTML = '';
+    var mics = deviceCache.mics;
+    if (mics.length === 0) {
+      var em = document.createElement('div');
+      em.className = 'dc-device-menu-empty';
+      em.textContent = 'No input devices';
+      inputMenuList.appendChild(em);
+      return;
+    }
+    var current = localStream && localStream.getAudioTracks()[0];
+    var currentId = current ? (current.getSettings().deviceId || '') : '';
+    mics.forEach(function (d, i) {
+      var row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'dc-device-menu-item';
+      row.setAttribute('role', 'menuitemradio');
+      var isCurrent = (d.deviceId === currentId) || (!currentId && i === 0 && !selectedMicId);
+      row.setAttribute('aria-checked', String(isCurrent));
+      if (isCurrent) row.classList.add('is-current');
+      row.innerHTML = '<span class="dc-device-menu-tick" aria-hidden="true">&#10003;</span>' +
+                      '<span class="dc-device-menu-name"></span>';
+      row.querySelector('.dc-device-menu-name').textContent = d.label || ('Microphone ' + (i + 1));
+      row.addEventListener('click', function () {
+        switchMicTo(d.deviceId).catch(function () {});
+        closeDeviceMenus();
       });
-      var newTrack = newStream.getVideoTracks()[0];
-      var oldTrack = localStream.getVideoTracks()[0];
-      if (oldTrack) { localStream.removeTrack(oldTrack); oldTrack.stop(); }
-      localStream.addTrack(newTrack);
-      localVideo.srcObject = localStream;
-      if (pc) {
-        var sender = pc.getSenders().find(function (s) { return s.track && s.track.kind === 'video'; });
-        if (sender) sender.replaceTrack(newTrack);
-      }
-    } catch (err) {
-      log('camera switch error', err && err.message);
-      setStatus('Could not switch camera', 'error');
+      inputMenuList.appendChild(row);
+    });
+  }
+
+  function renderOutputMenu() {
+    if (!outputMenuList || !outputMenuNote) return;
+    outputMenuList.innerHTML = '';
+    var speakers = deviceCache.speakers;
+    var canSetSink = typeof remoteAudio.setSinkId === 'function' && speakers.length > 0;
+    if (!canSetSink) {
+      outputMenuNote.hidden = false;
+      return;
     }
+    outputMenuNote.hidden = true;
+    speakers.forEach(function (d, i) {
+      var row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'dc-device-menu-item';
+      row.setAttribute('role', 'menuitemradio');
+      var isCurrent = (d.deviceId === selectedSpeakerId) || (!selectedSpeakerId && d.deviceId === 'default');
+      row.setAttribute('aria-checked', String(isCurrent));
+      if (isCurrent) row.classList.add('is-current');
+      row.innerHTML = '<span class="dc-device-menu-tick" aria-hidden="true">&#10003;</span>' +
+                      '<span class="dc-device-menu-name"></span>';
+      row.querySelector('.dc-device-menu-name').textContent = d.label || ('Output ' + (i + 1));
+      row.addEventListener('click', function () {
+        selectedSpeakerId = d.deviceId;
+        try { localStorage.setItem(SPEAKER_DEVICE_KEY, selectedSpeakerId); } catch (e) {}
+        renderOutputMenu();
+        applySpeakerSink(selectedSpeakerId);
+        closeDeviceMenus();
+      });
+      outputMenuList.appendChild(row);
+    });
+  }
+
+  // Small tile-anchored toast. Not a chat toast; this is the camera-flip /
+  // device-disconnect feedback, so it's short-lived and single-line.
+  var tileToastTimer = 0;
+  function showTileToast(message, ttl) {
+    if (!tileToast) return;
+    tileToast.textContent = message;
+    tileToast.hidden = false;
+    if (tileToastTimer) { clearTimeout(tileToastTimer); tileToastTimer = 0; }
+    tileToastTimer = setTimeout(function () {
+      tileToast.hidden = true;
+      tileToastTimer = 0;
+    }, typeof ttl === 'number' ? ttl : 2600);
+  }
+
+  // Keep the pattern old mute/camera buttons used (log + no-op when stream missing).
+  if (deafenBtn) deafenBtn.addEventListener('click', function () {
+    outputMuted = !outputMuted;
+    try { localStorage.setItem(OUTPUT_MUTED_KEY, outputMuted ? '1' : '0'); } catch (e) {}
+    applyOutputMute();
+    log('output muted ->', outputMuted);
+  });
+  if (outputVolumeInput) outputVolumeInput.addEventListener('input', function () {
+    var v = parseInt(outputVolumeInput.value, 10);
+    if (isNaN(v)) return;
+    outputVolume = Math.max(0, Math.min(1, v / 100));
+    try { localStorage.setItem(OUTPUT_VOLUME_KEY, String(outputVolume)); } catch (e) {}
+    // Changing the volume unmutes.
+    if (outputMuted && outputVolume > 0) {
+      outputMuted = false;
+      try { localStorage.setItem(OUTPUT_MUTED_KEY, '0'); } catch (e) {}
+    }
+    applyOutputMute();
+  });
+  paintDeafenBtn();
+
+  // --------------------------------------------------------------------
+  // Camera flip (feature A)
+  //
+  // Strategy, in order of preference:
+  //   1. navigator.mediaDevices.getUserMedia({ video: { facingMode:
+  //      { exact: nextFacing } } }) - the phone semantics.
+  //   2. Same with 'ideal' - some Chrome Androids refuse 'exact' but will
+  //      swap given 'ideal'.
+  //   3. Cycle through enumerateDevices()'s videoinput list by deviceId -
+  //      covers desktop with several webcams, and phones whose browsers
+  //      do not honour facingMode at all.
+  //
+  // Whichever path wins, the new MediaStream is adopted via removeTrack/
+  // addTrack on the EXISTING localStream so the PiP and the local tile
+  // keep pointing at the same MediaStream object. The PeerConnection gets
+  // replaceTrack(), which never renegotiates. The old track is stopped
+  // BEFORE we try to open the new one - many Android phones refuse to
+  // open two cameras at once and will throw AbortError if we don't.
+  //
+  // If the whole flow fails, nothing changes: the old track is still live,
+  // the tile does not sit on "Loading camera", and a toast explains.
+  // --------------------------------------------------------------------
+  var currentFacing = '';           // 'user' | 'environment' | ''
+  var cameraSwitching = false;
+  try { currentFacing = localStorage.getItem(CAMERA_FACING_KEY) || ''; } catch (e) {}
+
+  function applyMirrorForTrack(track) {
+    if (!track) return;
+    // Mirror is a class on the tile itself; style.css only applies the
+    // transform when the class is present. The remote side NEVER mirrors.
+    var settings = {};
+    try { settings = track.getSettings() || {}; } catch (e) {}
+    var facing = settings.facingMode || currentFacing;
+    // Default: front cameras mirror, rear cameras do not. If we cannot tell,
+    // assume front (preserves previous behaviour on single-camera laptops).
+    var shouldMirror = (facing !== 'environment');
+    tileLocal.classList.toggle('dc-mirror', shouldMirror);
+    diagLog('mirror ->', shouldMirror ? 'on' : 'off', 'facing=' + (facing || 'unknown'));
+  }
+
+  function nextFacing(cur) { return cur === 'user' ? 'environment' : 'user'; }
+
+  async function tryOpenVideo(constraints) {
+    // The active camera must be stopped before the new one is opened:
+    // enough Android phones cannot open two at once that this is the only
+    // reliable order.
+    var old = localStream && localStream.getVideoTracks()[0];
+    if (old) { try { old.stop(); } catch (e) {} }
+    var stream = await navigator.mediaDevices.getUserMedia(constraints);
+    return stream.getVideoTracks()[0];
+  }
+
+  async function adoptVideoTrack(track, facingLabel, deviceIdLabel) {
+    // Preserve the enabled state - if the user had their camera off we
+    // keep it off after the swap and the tile avatar stays visible.
+    var old = localStream && localStream.getVideoTracks()[0];
+    var wantEnabled = true;
+    if (old) {
+      wantEnabled = old.enabled;
+      try { localStream.removeTrack(old); } catch (e) {}
+    }
+    track.enabled = wantEnabled;
+    localStream.addTrack(track);
+    localVideo.srcObject = localStream;
+    try { await localVideo.play(); } catch (e) {}
+    if (pc) {
+      var sender = pc.getSenders().find(function (s) { return s.track && s.track.kind === 'video'; });
+      if (sender) await sender.replaceTrack(track);
+    }
+    currentFacing = facingLabel || '';
+    try { localStorage.setItem(CAMERA_FACING_KEY, currentFacing); } catch (e) {}
+    if (deviceIdLabel) try { localStorage.setItem(CAMERA_DEVICE_KEY, deviceIdLabel); } catch (e) {}
+    applyMirrorForTrack(track);
+    tileLocal.classList.toggle('dc-cam-off', !wantEnabled);
+    // The outbound media-state event rides with the existing emitMediaState
+    // path so the peer's UI reflects the right camera/enabled state too.
+    emitMediaState();
+  }
+
+  async function flipCamera() {
+    if (cameraSwitching) return;
+    cameraSwitching = true;
+    flipCameraBtn && flipCameraBtn.classList.add('is-busy');
+
+    var cams = deviceCache.cams;
+    var oldTrack = localStream && localStream.getVideoTracks()[0];
+    var oldSettings = {};
+    try { oldSettings = oldTrack ? oldTrack.getSettings() : {}; } catch (e) {}
+    var oldFacing = oldSettings.facingMode || currentFacing || 'user';
+    var oldDeviceId = oldSettings.deviceId || '';
+    var wantFacing = nextFacing(oldFacing);
+
+    // Attempt 1: facingMode exact
+    try {
+      var t1 = await tryOpenVideo({ video: { facingMode: { exact: wantFacing } } });
+      await adoptVideoTrack(t1, wantFacing, '');
+      log('camera flip ok (exact)', wantFacing);
+      cameraSwitching = false;
+      flipCameraBtn && flipCameraBtn.classList.remove('is-busy');
+      return;
+    } catch (err) {
+      diagLog('flip exact failed', err && err.name, err && err.message);
+    }
+
+    // Attempt 2: facingMode ideal
+    try {
+      var t2 = await tryOpenVideo({ video: { facingMode: { ideal: wantFacing } } });
+      await adoptVideoTrack(t2, wantFacing, '');
+      log('camera flip ok (ideal)', wantFacing);
+      cameraSwitching = false;
+      flipCameraBtn && flipCameraBtn.classList.remove('is-busy');
+      return;
+    } catch (err) {
+      diagLog('flip ideal failed', err && err.name, err && err.message);
+    }
+
+    // Attempt 3: cycle enumerated deviceId list
+    try {
+      if (cams.length < 2) throw new Error('no other camera enumerated');
+      var idx = -1;
+      for (var i = 0; i < cams.length; i++) if (cams[i].deviceId === oldDeviceId) { idx = i; break; }
+      var nextIdx = (idx + 1) % cams.length;
+      var nextId = cams[nextIdx].deviceId;
+      var t3 = await tryOpenVideo({ video: { deviceId: { exact: nextId } } });
+      await adoptVideoTrack(t3, '', nextId);
+      log('camera flip ok (enum)', nextId);
+    } catch (err) {
+      log('camera flip failed (all paths)', err && err.name, err && err.message);
+      showTileToast('Could not switch camera');
+      // Re-open the old camera so the preview is never stuck on "Loading camera".
+      try {
+        var restore = oldDeviceId
+          ? await navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: oldDeviceId } } })
+          : await navigator.mediaDevices.getUserMedia({ video: true });
+        var rt = restore.getVideoTracks()[0];
+        rt.enabled = oldTrack ? oldTrack.enabled : true;
+        if (oldTrack) { try { localStream.removeTrack(oldTrack); } catch (e) {} try { oldTrack.stop(); } catch (e) {} }
+        localStream.addTrack(rt);
+        localVideo.srcObject = localStream;
+        try { await localVideo.play(); } catch (e) {}
+        if (pc) {
+          var ss = pc.getSenders().find(function (s) { return s.track && s.track.kind === 'video'; });
+          if (ss) await ss.replaceTrack(rt);
+        }
+        applyMirrorForTrack(rt);
+        tileLocal.classList.toggle('dc-cam-off', !rt.enabled);
+      } catch (e2) { log('camera restore also failed', e2 && e2.message); }
+    }
+    cameraSwitching = false;
+    flipCameraBtn && flipCameraBtn.classList.remove('is-busy');
+  }
+
+  function refreshFlipCameraBtn() {
+    if (!flipCameraBtn) return;
+    // A device list with zero labels before permission is granted still
+    // reports its length, so we can use `.cams.length` here regardless.
+    flipCameraBtn.hidden = (deviceCache.cams.length < 2);
+  }
+
+  if (flipCameraBtn) flipCameraBtn.addEventListener('click', function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    flipCamera();
   });
 
-  speakerSelect.addEventListener('change', async function () {
-    if (typeof remoteAudio.setSinkId !== 'function') return;
-    try {
-      await remoteAudio.setSinkId(speakerSelect.value);
-      if (typeof remoteVideo.setSinkId === 'function') {
-        await remoteVideo.setSinkId(speakerSelect.value);
-      }
-      log('setSinkId ->', speakerSelect.value);
-    } catch (err) { log('setSinkId error', err && err.message); }
+  // --------------------------------------------------------------------
+  // Device menus: open / close / outside-click, plus input level meter
+  // --------------------------------------------------------------------
+  function openDeviceMenu(which) {
+    closeDeviceMenus();
+    if (which === 'input') {
+      inputMenu.hidden = false;
+      micMenuBtn.setAttribute('aria-expanded', 'true');
+      positionMenuAbove(inputMenu, micMenuBtn);
+      startInputLevelMeter();
+    } else if (which === 'output') {
+      outputMenu.hidden = false;
+      speakerMenuBtn.setAttribute('aria-expanded', 'true');
+      positionMenuAbove(outputMenu, speakerMenuBtn);
+    }
+  }
+  function closeDeviceMenus() {
+    if (inputMenu && !inputMenu.hidden) { inputMenu.hidden = true; micMenuBtn.setAttribute('aria-expanded', 'false'); stopInputLevelMeter(); }
+    if (outputMenu && !outputMenu.hidden) { outputMenu.hidden = true; speakerMenuBtn.setAttribute('aria-expanded', 'false'); }
+  }
+  function positionMenuAbove(menu, anchor) {
+    var rect = anchor.getBoundingClientRect();
+    menu.style.left = Math.max(8, rect.left + rect.width / 2 - menu.offsetWidth / 2) + 'px';
+    // Draw above the control bar. menu.offsetHeight is read AFTER removing
+    // `hidden`, so the first pass is correct.
+    menu.style.top = Math.max(8, rect.top - menu.offsetHeight - 10) + 'px';
+    var vw = window.innerWidth;
+    var right = parseFloat(menu.style.left) + menu.offsetWidth;
+    if (right > vw - 8) menu.style.left = (vw - menu.offsetWidth - 8) + 'px';
+  }
+  if (micMenuBtn) micMenuBtn.addEventListener('click', function (e) {
+    e.preventDefault(); e.stopPropagation();
+    if (!inputMenu.hidden) { closeDeviceMenus(); return; }
+    renderInputMenu();
+    openDeviceMenu('input');
   });
+  if (speakerMenuBtn) speakerMenuBtn.addEventListener('click', function (e) {
+    e.preventDefault(); e.stopPropagation();
+    if (!outputMenu.hidden) { closeDeviceMenus(); return; }
+    renderOutputMenu();
+    openDeviceMenu('output');
+  });
+  document.addEventListener('pointerdown', function (e) {
+    if (inputMenu.hidden && outputMenu.hidden) return;
+    if (inputMenu.contains(e.target) || outputMenu.contains(e.target)) return;
+    if (micMenuBtn.contains(e.target) || speakerMenuBtn.contains(e.target)) return;
+    closeDeviceMenus();
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeDeviceMenus();
+  });
+
+  // --- Input level meter: analyser that is NOT connected to destination.
+  // Only runs while the Input menu is open. Context is created lazily and
+  // CLOSED when the menu closes, so there is no always-running AudioContext
+  // (we learned that from the beep bug).
+  var meterCtx = null, meterAnalyser = null, meterSource = null, meterRaf = 0;
+  function startInputLevelMeter() {
+    stopInputLevelMeter();
+    if (!localStream) return;
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    try {
+      meterCtx = new Ctx();
+      meterSource = meterCtx.createMediaStreamSource(localStream);
+      meterAnalyser = meterCtx.createAnalyser();
+      meterAnalyser.fftSize = 512;
+      meterSource.connect(meterAnalyser);
+      // Deliberately NOT connected to destination - we only need samples.
+    } catch (err) {
+      log('meter setup failed', err && err.message);
+      stopInputLevelMeter();
+      return;
+    }
+    var buf = new Uint8Array(meterAnalyser.fftSize);
+    function tick() {
+      if (!meterAnalyser) return;
+      meterAnalyser.getByteTimeDomainData(buf);
+      var sum = 0;
+      for (var i = 0; i < buf.length; i++) {
+        var v = (buf[i] - 128) / 128;
+        sum += v * v;
+      }
+      var rms = Math.sqrt(sum / buf.length);
+      var pct = Math.min(100, Math.round(rms * 220));   // soft-clip so quiet voices read
+      if (inputMeterFill) inputMeterFill.style.width = pct + '%';
+      meterRaf = requestAnimationFrame(tick);
+    }
+    meterRaf = requestAnimationFrame(tick);
+  }
+  function stopInputLevelMeter() {
+    if (meterRaf) { cancelAnimationFrame(meterRaf); meterRaf = 0; }
+    try { if (meterSource) meterSource.disconnect(); } catch (e) {}
+    try { if (meterAnalyser) meterAnalyser.disconnect(); } catch (e) {}
+    meterSource = null; meterAnalyser = null;
+    if (meterCtx) { try { meterCtx.close(); } catch (e) {} meterCtx = null; }
+    if (inputMeterFill) inputMeterFill.style.width = '0%';
+  }
 
   // ---------- Wake Lock (real: only helps if phone screen would sleep) ----------
   async function acquireWakeLock() {
@@ -2187,7 +2698,10 @@
       log('BUTTON CLICK', label, 'currentMode=', focusMode, 'newMode=', mode, 'target=', e.target && e.target.id);
       e.preventDefault();
       e.stopPropagation();
-      setFocus(mode);
+      // Expand / shrink go through the pin system now so clicking them
+      // sets a MANUAL pin (which then wins over any later auto-pin from a
+      // share arriving), and so the pin button icons update to match.
+      pinTile(mode, mode === 'none' ? 'none' : 'manual');
     };
     // Register both click and touchend for maximum reliability across
     // devices, particularly iOS Safari where ghost taps can suppress click.
@@ -2206,78 +2720,458 @@
   wireFocusBtn(shrinkRemoteBtn, 'none', 'shrink-remote');
   wireFocusBtn(shrinkScreenBtn, 'none', 'shrink-screen');
 
-  // ---------- Real fullscreen (the whole display, browser chrome included) ----------
-  // Distinct from focus mode above, which only redistributes space inside
-  // the page. This is the Fullscreen API: the tile element becomes the
-  // whole screen, so the tile's label and buttons come with it.
-  function fsElement() {
-    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  // ---------- Pin ANY tile (feature C) ----------
+  // Pin is a layer on top of the earlier "focus" machinery: pinned tile ==
+  // focused tile. The difference is intent: who set it?
+  //   - 'manual'   - the user clicked pin on a tile
+  //   - 'auto'     - a share arrived and no one had manually pinned
+  //   - 'none'     - nothing is pinned
+  // Manual pin WINS over auto: if you pinned your own camera and then Hala
+  // starts sharing her screen, your pin stays. When the share ends, auto
+  // pins are released; manual pins stay until the user unpins them or
+  // their tile disappears.
+  var pinMode = 'none';            // same values as focusMode + 'none'
+  var pinSource = 'none';          // 'manual' | 'auto' | 'none'
+
+  function pinTile(mode, source) {
+    // Guard: can't pin a tile that has no media. Falls through to unpin.
+    var validTiles = { local: hasLocalMedia, remote: hasRemoteMedia, screen: hasScreenMedia };
+    if (mode !== 'none' && !validTiles[mode]) mode = 'none';
+    pinMode = mode;
+    pinSource = (mode === 'none') ? 'none' : (source || 'manual');
+    setFocus(mode);                // reuses the existing CSS state machine
+    paintPinButtons();
+    // When something gets pinned, every OTHER visible tile becomes a floating
+    // secondary; when nothing is pinned, all layout is grid-based.
+    applyFloatingLayout();
+    log('pin ->', pinMode, 'source=', pinSource);
   }
 
-  async function toggleFullscreen(tile) {
-    if (fsElement()) {
-      try {
-        if (document.exitFullscreen) await document.exitFullscreen();
-        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-      } catch (e) { log('exitFullscreen failed', e && e.message); }
-      return;
-    }
-    try {
-      if (tile.requestFullscreen) {
-        // navigationUI:'hide' asks Android Chrome to drop its own bars too.
-        await tile.requestFullscreen({ navigationUI: 'hide' });
-      } else if (tile.webkitRequestFullscreen) {
-        tile.webkitRequestFullscreen();
-      } else {
-        // iOS Safari refuses fullscreen on arbitrary elements but allows it
-        // on a <video>. Losing the overlay is better than doing nothing.
-        var v = tile.querySelector('video');
-        if (v && v.webkitEnterFullscreen) { v.webkitEnterFullscreen(); return; }
-        setStatus('Fullscreen is not available in this browser', 'error');
-        return;
-      }
-      // Landscape is what you want for a fullscreen video, and the lock is
-      // only permitted once fullscreen is actually active - which is why
-      // the earlier attempt at call start was refused on desktop.
-      if (screen.orientation && screen.orientation.lock) {
-        try { await screen.orientation.lock('landscape'); }
-        catch (e) { log('fullscreen orientation lock refused:', e && e.name); }
-      }
-    } catch (err) {
-      log('requestFullscreen failed:', err && err.name, err && err.message);
-      setStatus('Fullscreen was refused by the browser', 'error');
-    }
+  function paintPinButtons() {
+    document.querySelectorAll('.dc-tile-pin').forEach(function (btn) {
+      var which = btn.getAttribute('data-pin');
+      var isPinned = (pinMode === which);
+      btn.classList.toggle('is-pinned', isPinned);
+      btn.innerHTML = isPinned ? ICONS.unpin : ICONS.pin;
+      btn.title = isPinned ? 'Unpin' : 'Pin';
+      btn.setAttribute('aria-label', isPinned ? 'Unpin this tile' : 'Pin this tile');
+      btn.setAttribute('aria-pressed', String(isPinned));
+    });
   }
 
-  function wireFsBtn(btn, tile, label) {
+  function wirePinBtn(btn) {
     var handler = function (e) {
       e.preventDefault();
       e.stopPropagation();
-      log('BUTTON CLICK', label);
+      var which = btn.getAttribute('data-pin');
+      if (pinMode === which) {
+        pinTile('none', 'none');
+      } else {
+        pinTile(which, 'manual');
+      }
+    };
+    btn.addEventListener('click', handler);
+    btn.addEventListener('touchend', function (e) { e.preventDefault(); handler(e); }, { passive: false });
+  }
+  document.querySelectorAll('.dc-tile-pin').forEach(wirePinBtn);
+  paintPinButtons();
+
+  // Hook what used to be `setFocus('screen')` on share start etc. We do
+  // NOT change setFocus itself - share-screen callers still invoke it -
+  // but we also set pinSource so autoPin is tracked. The share handlers at
+  // the bottom of the file set pinSource='auto' when they call setFocus.
+  function autoPinScreenIfFree() {
+    if (pinSource === 'manual') { log('autoPin: manual pin wins, skipping'); return; }
+    pinTile('screen', 'auto');
+  }
+  function releaseAutoPin(reason) {
+    if (pinSource === 'auto') pinTile('none', 'none');
+    else log('releaseAutoPin: no-op, source=', pinSource, 'reason=', reason);
+  }
+  // When a pinned tile disappears (left the call, closed share), unpin.
+  (function hookRefreshStageForPin() {
+    var _rs = refreshStage;
+    refreshStage = function () {
+      _rs();
+      var map = { local: hasLocalMedia, remote: hasRemoteMedia, screen: hasScreenMedia };
+      if (pinMode !== 'none' && !map[pinMode]) {
+        log('pinned tile disappeared, unpinning (' + pinMode + ')');
+        pinTile('none', 'none');
+      }
+    };
+  })();
+
+  // ---------- Free drag + resize for floating secondary tiles (feature D) -----
+  //
+  // One shared pointer pipeline: same `pipDrag` machine used earlier for the
+  // simple drag-only PiP, but extended with resize edges. Pointer events,
+  // single capture, RAF-throttled writes. Layout is persisted as fractions
+  // of the stage so a reload or window resize still lands the tile roughly
+  // where the user left it. Touch-action: none is scoped to the resize
+  // handles and the whole tile only while a drag is active.
+  //
+  // Minimum 96px per side; maximum is the stage; any aspect allowed. The
+  // pointerdown handler returns early if the press lands on any of the tile
+  // controls (pin, flip, fullscreen, expand, shrink).
+  var LAYOUT_KEY = 'notes.view.tilelayout';
+  var tileLayout = {};             // { local:{x,y,w,h}, remote:{...}, screen:{...} } as fractions
+  try {
+    var raw = localStorage.getItem(LAYOUT_KEY);
+    if (raw) tileLayout = JSON.parse(raw) || {};
+  } catch (e) { tileLayout = {}; }
+
+  function tileIdOf(el) {
+    if (el === tileLocal) return 'local';
+    if (el === tileRemote) return 'remote';
+    if (el === tileScreen) return 'screen';
+    return null;
+  }
+  function saveLayout() {
+    try { localStorage.setItem(LAYOUT_KEY, JSON.stringify(tileLayout)); } catch (e) {}
+  }
+  function clearLayout() {
+    tileLayout = {};
+    saveLayout();
+    [tileLocal, tileRemote, tileScreen].forEach(function (el) {
+      el.style.left = el.style.top = el.style.width = el.style.height = '';
+    });
+  }
+
+  function clampTileRect(w, h, x, y) {
+    var sw = stageEl.clientWidth;
+    var sh = stageEl.clientHeight;
+    w = Math.max(96, Math.min(w, sw));
+    h = Math.max(96, Math.min(h, sh));
+    x = Math.max(0, Math.min(x, sw - w));
+    y = Math.max(0, Math.min(y, sh - h));
+    return { x: x, y: y, w: w, h: h };
+  }
+  function applyTileRect(el, rect) {
+    el.style.left   = rect.x + 'px';
+    el.style.top    = rect.y + 'px';
+    el.style.width  = rect.w + 'px';
+    el.style.height = rect.h + 'px';
+    el.style.right  = 'auto';
+    el.style.bottom = 'auto';
+    var id = tileIdOf(el);
+    if (id) {
+      var sw = stageEl.clientWidth, sh = stageEl.clientHeight;
+      tileLayout[id] = { x: rect.x / sw, y: rect.y / sh, w: rect.w / sw, h: rect.h / sh };
+      saveLayout();
+    }
+  }
+
+  function applyFloatingLayout() {
+    // Set the .dc-floating class on every secondary tile. Only visible
+    // secondary tiles get sized/positioned. When nothing is pinned, strip
+    // the class and the inline sizes so the grid layout takes over.
+    [tileLocal, tileRemote, tileScreen].forEach(function (el) {
+      if (el.hidden) { el.classList.remove('dc-floating', 'is-front'); return; }
+      var id = tileIdOf(el);
+      var isPinned = (pinMode === id);
+      var isSecondary = (pinMode !== 'none') && !isPinned;
+      el.classList.toggle('dc-floating', isSecondary);
+      if (!isSecondary) {
+        el.classList.remove('is-front');
+        el.style.left = el.style.top = el.style.width = el.style.height = '';
+        return;
+      }
+      // Restore saved fractions if any; otherwise seed in the bottom-right.
+      var sw = stageEl.clientWidth, sh = stageEl.clientHeight;
+      var saved = tileLayout[id];
+      var w, h, x, y;
+      if (saved && saved.w > 0 && saved.h > 0) {
+        w = saved.w * sw; h = saved.h * sh;
+        x = saved.x * sw; y = saved.y * sh;
+      } else {
+        w = 220; h = 140;
+        // Stack: first secondary bottom-right, later ones to its left.
+        var othersInFront = [tileLocal, tileRemote, tileScreen]
+          .filter(function (t) { return !t.hidden && t !== el && t.classList.contains('dc-floating'); })
+          .length;
+        x = sw - w - 12 - (othersInFront * (w + 12));
+        y = sh - h - 12;
+      }
+      applyTileRect(el, clampTileRect(w, h, x, y));
+    });
+  }
+
+  // Bring a tile to the front when touched. z-index tweak only.
+  function bringTileToFront(el) {
+    [tileLocal, tileRemote, tileScreen].forEach(function (t) { t.classList.remove('is-front'); });
+    el.classList.add('is-front');
+  }
+
+  var drag = {
+    active: false, id: null, kind: null,     // kind: 'move' | 'resize-br' | 'resize-e' | 'resize-s'
+    el: null,
+    startX: 0, startY: 0,
+    origX: 0, origY: 0, origW: 0, origH: 0,
+    raf: 0, pendingRect: null
+  };
+
+  function onStagePointerDown(e) {
+    // Only button 0 and only primary pointer.
+    if (e.button !== undefined && e.button !== 0) return;
+    // Which floating tile (if any) does the press land on?
+    var el = null;
+    var tiles = [tileLocal, tileRemote, tileScreen];
+    for (var i = 0; i < tiles.length; i++) {
+      if (tiles[i].classList.contains('dc-floating') && tiles[i].contains(e.target)) { el = tiles[i]; break; }
+    }
+    if (!el) return;
+    // The resize handles, tile buttons, and the share-audio control get a
+    // free pass - a drag/resize must never swallow their click.
+    if (e.target.closest && e.target.closest('.dc-tile-btn, .dc-screen-audio')) return;
+
+    var handle = e.target.closest ? e.target.closest('.dc-tile-resize') : null;
+    drag.kind = handle ? ('resize-' + handle.getAttribute('data-resize')) : 'move';
+    drag.el = el;
+    drag.active = true;
+    drag.id = e.pointerId;
+    drag.startX = e.clientX; drag.startY = e.clientY;
+    drag.origX = el.offsetLeft; drag.origY = el.offsetTop;
+    drag.origW = el.offsetWidth; drag.origH = el.offsetHeight;
+    bringTileToFront(el);
+    el.classList.add('dc-pip-dragging');
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    e.preventDefault();
+  }
+
+  function schedulePendingWrite() {
+    if (drag.raf) return;
+    drag.raf = requestAnimationFrame(function () {
+      drag.raf = 0;
+      if (!drag.active || !drag.pendingRect || !drag.el) return;
+      applyTileRect(drag.el, drag.pendingRect);
+      drag.pendingRect = null;
+    });
+  }
+
+  function onStagePointerMove(e) {
+    if (!drag.active || e.pointerId !== drag.id || !drag.el) return;
+    e.preventDefault();
+    var dx = e.clientX - drag.startX;
+    var dy = e.clientY - drag.startY;
+    var w = drag.origW, h = drag.origH, x = drag.origX, y = drag.origY;
+    if (drag.kind === 'move') {
+      x = drag.origX + dx;
+      y = drag.origY + dy;
+    } else if (drag.kind === 'resize-br') {
+      w = drag.origW + dx;
+      h = drag.origH + dy;
+    } else if (drag.kind === 'resize-e') {
+      w = drag.origW + dx;
+    } else if (drag.kind === 'resize-s') {
+      h = drag.origH + dy;
+    }
+    drag.pendingRect = clampTileRect(w, h, x, y);
+    schedulePendingWrite();
+  }
+
+  function onStagePointerUp(e) {
+    if (!drag.active || e.pointerId !== drag.id) return;
+    if (drag.el) {
+      drag.el.classList.remove('dc-pip-dragging');
+      try { drag.el.releasePointerCapture(e.pointerId); } catch (err) {}
+    }
+    drag.active = false;
+    drag.id = null;
+    drag.kind = null;
+    drag.el = null;
+    if (drag.raf) { cancelAnimationFrame(drag.raf); drag.raf = 0; }
+  }
+
+  stageEl.addEventListener('pointerdown', onStagePointerDown);
+  stageEl.addEventListener('pointermove', onStagePointerMove, { passive: false });
+  stageEl.addEventListener('pointerup', onStagePointerUp);
+  stageEl.addEventListener('pointercancel', onStagePointerUp);
+
+  // Re-clamp on stage resize / orientation flip so a tile the user dragged
+  // yesterday does not sit off-screen today.
+  function reclampAllFloats() {
+    [tileLocal, tileRemote, tileScreen].forEach(function (el) {
+      if (!el.classList.contains('dc-floating')) return;
+      var r = clampTileRect(el.offsetWidth || 200, el.offsetHeight || 140, el.offsetLeft, el.offsetTop);
+      applyTileRect(el, r);
+    });
+  }
+  window.addEventListener('resize', reclampAllFloats);
+  window.addEventListener('orientationchange', function () { setTimeout(reclampAllFloats, 250); });
+  if (screen.orientation && screen.orientation.addEventListener) {
+    screen.orientation.addEventListener('change', function () { setTimeout(reclampAllFloats, 250); });
+  }
+
+  // Reset-layout button clears saved positions AND unpins. Re-renders.
+  if (resetLayoutBtn) resetLayoutBtn.addEventListener('click', function () {
+    clearLayout();
+    pinTile('none', 'none');
+    settingsPanel.hidden = true;
+    showTileToast('Layout reset');
+  });
+
+  // ---------- Fullscreen (feature E) ----------
+  // Re-targeted: fullscreens the STAGE container, not a bare tile. This lets
+  // the pinned tile fill the screen while the other tiles stay reachable as
+  // floating cards (feature D re-used), and the auto-hiding control bar
+  // keeps working because it's inside the stage's parent. On iOS Safari,
+  // where elements can't be fullscreened, a CSS "pseudo-fullscreen" class
+  // kicks in and gives the same visual result via position:fixed.
+  var FS_SHOW_TILES_KEY = 'notes.view.fs.showTiles';
+  var fsShowOthers = false;
+  try { fsShowOthers = localStorage.getItem(FS_SHOW_TILES_KEY) === '1'; } catch (e) {}
+  var pseudoFsActive = false;
+
+  // Show-other-tiles toggle button, lives inside the stage so it moves with
+  // real fullscreen too. Added only once.
+  var showTilesBtn = document.createElement('button');
+  showTilesBtn.type = 'button';
+  showTilesBtn.className = 'dc-fs-show-tiles-btn';
+  showTilesBtn.title = 'Show other tiles';
+  showTilesBtn.setAttribute('aria-label', 'Show other tiles');
+  paintShowTilesBtn();
+  showTilesBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    fsShowOthers = !fsShowOthers;
+    try { localStorage.setItem(FS_SHOW_TILES_KEY, fsShowOthers ? '1' : '0'); } catch (err) {}
+    applyFsOthers();
+    paintShowTilesBtn();
+  });
+  stageEl.appendChild(showTilesBtn);
+
+  function paintShowTilesBtn() {
+    showTilesBtn.innerHTML = (fsShowOthers ? ICONS.eye : ICONS.eyeOff) +
+                             '<span>' + (fsShowOthers ? 'Hide other tiles' : 'Show other tiles') + '</span>';
+    showTilesBtn.title = fsShowOthers ? 'Hide other tiles' : 'Show other tiles';
+    showTilesBtn.setAttribute('aria-label', showTilesBtn.title);
+    showTilesBtn.setAttribute('aria-pressed', String(fsShowOthers));
+  }
+  function applyFsOthers() {
+    stageEl.classList.toggle('dc-fs-hide-others', !fsShowOthers);
+  }
+  function isStageFullscreen() {
+    return !!(fsElementRaw() === stageEl || pseudoFsActive);
+  }
+  function fsElementRaw() {
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+
+  function supportsRealFs() {
+    return typeof stageEl.requestFullscreen === 'function' ||
+           typeof stageEl.webkitRequestFullscreen === 'function';
+  }
+
+  async function toggleFullscreen(tileOrNull) {
+    // Called with the tile that owns the button, but the stage is always
+    // what we fullscreen - the pinned tile already fills the stage, so
+    // fullscreening the STAGE gives the same visual with the extra
+    // "other tiles" affordance.
+    // If the caller clicked a specific tile's button, pin that tile first
+    // so entering fullscreen actually shows what they asked for.
+    if (tileOrNull && !isStageFullscreen()) {
+      var id = tileIdOf(tileOrNull);
+      if (id && pinMode !== id) pinTile(id, 'manual');
+    }
+    if (isStageFullscreen()) {
+      await exitFullscreen();
+      return;
+    }
+    if (supportsRealFs()) {
+      try {
+        if (stageEl.requestFullscreen) await stageEl.requestFullscreen({ navigationUI: 'hide' });
+        else stageEl.webkitRequestFullscreen();
+      } catch (err) {
+        log('requestFullscreen failed:', err && err.name, err && err.message);
+        // Root cause the user noted: previous fullscreen attempts hit iOS Safari
+        // and permission dialogs; fall through to the pseudo-fullscreen path
+        // rather than swallowing the error silently.
+        enterPseudoFullscreen();
+      }
+    } else {
+      enterPseudoFullscreen();
+    }
+    if (screen.orientation && screen.orientation.lock) {
+      try { await screen.orientation.lock('landscape'); }
+      catch (e) { log('fs orientation lock refused:', e && e.name); }
+    }
+  }
+
+  function enterPseudoFullscreen() {
+    if (pseudoFsActive) return;
+    pseudoFsActive = true;
+    stageEl.classList.add('dc-fs-pseudo', 'dc-fs-stage');
+    document.body.classList.add('is-fullscreen');
+    applyFsOthers();
+    reclampAllFloats();
+    syncFsIcons();
+    log('pseudo-fullscreen on');
+  }
+  function exitPseudoFullscreen() {
+    if (!pseudoFsActive) return;
+    pseudoFsActive = false;
+    stageEl.classList.remove('dc-fs-pseudo', 'dc-fs-stage');
+    document.body.classList.remove('is-fullscreen');
+    reclampAllFloats();
+    syncFsIcons();
+    log('pseudo-fullscreen off');
+  }
+  async function exitFullscreen() {
+    if (pseudoFsActive) { exitPseudoFullscreen(); return; }
+    try {
+      if (document.exitFullscreen) await document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    } catch (e) { log('exitFullscreen failed', e && e.message); }
+  }
+
+  function syncFsIcons() {
+    var on = isStageFullscreen();
+    [fsLocalBtn, fsRemoteBtn, fsScreenBtn].forEach(function (b) {
+      if (!b) return;
+      b.innerHTML = on ? ICONS.exitFullscreen : ICONS.fullscreen;
+      b.title = on ? 'Exit fullscreen' : 'Fullscreen';
+    });
+    stageEl.classList.toggle('dc-fs-stage', on);
+    if (on) applyFsOthers();
+    document.body.classList.toggle('is-fullscreen', on);
+  }
+
+  function wireFsBtn(btn, tile) {
+    var handler = function (e) {
+      e.preventDefault();
+      e.stopPropagation();
       toggleFullscreen(tile);
     };
     btn.addEventListener('click', handler);
     btn.addEventListener('touchend', function (e) { e.preventDefault(); handler(e); }, { passive: false });
   }
-  wireFsBtn(fsLocalBtn, tileLocal, 'fs-local');
-  wireFsBtn(fsRemoteBtn, tileRemote, 'fs-remote');
-  wireFsBtn(fsScreenBtn, tileScreen, 'fs-screen');
+  wireFsBtn(fsLocalBtn, tileLocal);
+  wireFsBtn(fsRemoteBtn, tileRemote);
+  wireFsBtn(fsScreenBtn, tileScreen);
 
   function onFullscreenChange() {
-    var el = fsElement();
-    document.body.classList.toggle('is-fullscreen', !!el);
-    [[fsLocalBtn, tileLocal], [fsRemoteBtn, tileRemote], [fsScreenBtn, tileScreen]].forEach(function (pair) {
-      var isThisOne = (el === pair[1]);
-      pair[0].innerHTML = isThisOne ? ICONS.exitFullscreen : ICONS.fullscreen;
-      pair[0].title = isThisOne ? 'Exit fullscreen' : 'Fullscreen';
-    });
-    if (!el && screen.orientation && screen.orientation.unlock) {
-      try { screen.orientation.unlock(); } catch (e) {}
+    var el = fsElementRaw();
+    // If the user hits Esc while in pseudo-fullscreen, that key goes to the
+    // page (real fullscreen is not active), so we need our own Esc handler
+    // for that case - installed below.
+    if (!el && !pseudoFsActive) {
+      // Real fullscreen left.
+      if (screen.orientation && screen.orientation.unlock) {
+        try { screen.orientation.unlock(); } catch (e) {}
+      }
     }
-    log('fullscreen ->', el ? el.id : 'none');
+    syncFsIcons();
+    reclampAllFloats();
+    log('fullscreen ->', el ? el.id : (pseudoFsActive ? 'pseudo' : 'none'));
   }
   document.addEventListener('fullscreenchange', onFullscreenChange);
   document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && pseudoFsActive) exitPseudoFullscreen();
+  });
+
+  // Keep auto-hide behavior: a secondary interaction while fullscreen should
+  // keep the control bar reachable - the existing bar-reveal-zone logic
+  // still runs because it's in the same stacking context.
 
   // ---------- Floating mini call window (Zoom-style) ----------
   //
@@ -3062,118 +3956,14 @@
     applyFitMode(v);
   });
 
-  // ---------- Draggable picture-in-picture tile ----------
-  // Pointer Events cover mouse + touch + pen in one code path, so we do not
-  // need separate mousedown/touchstart handling.
-  var pipDrag = { active: false, id: null, startX: 0, startY: 0, originX: 0, originY: 0, el: null };
-
-  // With three tiles a focused stage can have two PiPs, so "the" PiP tile
-  // is now whichever one a pointer actually landed on.
-  function pipTiles() {
-    if (focusMode === 'none') return [];
-    return TILES.filter(function (t) { return !t.el.hidden && t.el.classList.contains('dc-pip'); })
-                .map(function (t) { return t.el; });
-  }
-
-  function pipTileAt(target) {
-    var list = pipTiles();
-    for (var i = 0; i < list.length; i++) {
-      if (list[i].contains(target)) return list[i];
-    }
-    return null;
-  }
-
-  // Kept for callers that just need "a" PiP (the viewport-flip re-clamp).
-  function pipTile() {
-    var list = pipTiles();
-    return list.length ? list[0] : null;
-  }
-
-  function clampPipIntoView(el, x, y) {
-    // The PiP is position:absolute inside .dc-stage (position:relative), so
-    // left/top are measured against the stage's padding box. clientWidth/
-    // clientHeight are exactly that box, and offsetWidth/offsetHeight are
-    // the element's unscaled layout size - keeping both in the same
-    // coordinate space is what makes the clamp exact.
-    var maxX = stageEl.clientWidth - el.offsetWidth;
-    var maxY = stageEl.clientHeight - el.offsetHeight;
-    return {
-      x: Math.max(0, Math.min(x, Math.max(0, maxX))),
-      y: Math.max(0, Math.min(y, Math.max(0, maxY)))
-    };
-  }
-
-  function setPipPosition(el, x, y) {
-    var p = clampPipIntoView(el, x, y);
-    // Switch from the CSS bottom/right anchoring to explicit left/top.
-    el.style.left = p.x + 'px';
-    el.style.top = p.y + 'px';
-    el.style.right = 'auto';
-    el.style.bottom = 'auto';
-  }
-
+  // Old draggable-PiP pipeline removed: the generalised drag+resize system
+  // in the pin / feature-D block above replaces it. These shims stay for
+  // the one caller (resetFocus) that cleared the old inline positions.
   function resetPipPosition() {
     [tileLocal, tileRemote, tileScreen].forEach(function (el) {
-      el.style.left = '';
-      el.style.top = '';
-      el.style.right = '';
-      el.style.bottom = '';
       el.classList.remove('dc-pip-dragging');
     });
   }
-
-  function onPipPointerDown(e) {
-    // Only start a drag when the press actually lands on a small tile,
-    // and never when it lands on one of its buttons.
-    var el = pipTileAt(e.target);
-    if (!el) return;
-    if (e.target.closest && e.target.closest('.dc-tile-expand, .dc-tile-shrink, .dc-tile-fs')) return;
-
-    pipDrag.active = true;
-    pipDrag.id = e.pointerId;
-    pipDrag.el = el;
-    pipDrag.startX = e.clientX;
-    pipDrag.startY = e.clientY;
-    // offsetLeft/offsetTop are relative to the stage (the offsetParent),
-    // matching the coordinate space clampPipIntoView works in.
-    pipDrag.originX = el.offsetLeft;
-    pipDrag.originY = el.offsetTop;
-    el.classList.add('dc-pip-dragging');
-    try { el.setPointerCapture(e.pointerId); } catch (err) {}
-    log('PiP drag start at', pipDrag.originX, pipDrag.originY);
-  }
-
-  function onPipPointerMove(e) {
-    if (!pipDrag.active || e.pointerId !== pipDrag.id || !pipDrag.el) return;
-    e.preventDefault();
-    var dx = e.clientX - pipDrag.startX;
-    var dy = e.clientY - pipDrag.startY;
-    setPipPosition(pipDrag.el, pipDrag.originX + dx, pipDrag.originY + dy);
-  }
-
-  function onPipPointerUp(e) {
-    if (!pipDrag.active || e.pointerId !== pipDrag.id) return;
-    if (pipDrag.el) {
-      pipDrag.el.classList.remove('dc-pip-dragging');
-      try { pipDrag.el.releasePointerCapture(e.pointerId); } catch (err) {}
-    }
-    log('PiP drag end');
-    pipDrag.active = false;
-    pipDrag.id = null;
-    pipDrag.el = null;
-  }
-
-  stageEl.addEventListener('pointerdown', onPipPointerDown);
-  stageEl.addEventListener('pointermove', onPipPointerMove, { passive: false });
-  stageEl.addEventListener('pointerup', onPipPointerUp);
-  stageEl.addEventListener('pointercancel', onPipPointerUp);
-
-  // Keep the PiP on-screen if the window/stage is resized mid-call.
-  window.addEventListener('resize', function () {
-    var el = pipTile();
-    if (!el || !el.style.left) return;
-    setPipPosition(el, el.offsetLeft, el.offsetTop);
-  });
 
   // ---------- Landscape orientation during a call ----------
   // Both devices are Android, so the lock API is worth trying. Firefox
@@ -3940,8 +4730,10 @@
     hasScreenMedia = true;
     setSharingUI(true);
     refreshStage();
-    // A share is almost always the thing you want to look at.
-    setFocus('screen');
+    // A share is almost always the thing you want to look at. Pinned
+    // AUTOMATICALLY: if the user had already pinned something else by
+    // hand, their pin wins.
+    autoPinScreenIfFree();
     if (!aTrack) {
       // Actionable, because the fix is a checkbox they missed in the picker.
       setStatus('No audio was shared. To share sound, pick a Chrome Tab and tick "Share tab audio".', 'error');
@@ -3979,7 +4771,11 @@
     screenAudioCtl.hidden = true;
     screenAudioCtl.classList.remove('is-pinned');
     setSharingUI(false);
-    if (focusMode === 'screen') setFocus('none');
+    // Only release the pin if it was auto. A user who pinned the screen
+    // themselves gets no behaviour here - the screen tile just disappears
+    // and the pin-cleanup hook on refreshStage unpins when there's nothing
+    // left to pin to.
+    releaseAutoPin('local share ended');
     refreshStage();
     emitMediaState();
     // The sharing message outlived the share otherwise, leaving a stale
@@ -4007,10 +4803,10 @@
                 msg.audio ? 'connected' : 'connecting');
       // A share is the thing you want to look at, so expand it for the
       // viewer too - not just for the person doing the sharing. They can
-      // shrink it again with the tile's own control.
-      setFocus('screen');
-    } else if (focusMode === 'screen') {
-      setFocus('none');
+      // unpin it with the tile's own pin button.
+      autoPinScreenIfFree();
+    } else {
+      releaseAutoPin('peer share ended');
     }
     refreshScreenVolumeUI();
     if (!msg.on) {
@@ -4025,7 +4821,7 @@
         screenVideo.srcObject = null;
         hasScreenMedia = false;
       }
-      if (focusMode === 'screen' && !localScreenStream) setFocus('none');
+      if (focusMode === 'screen' && !localScreenStream) releaseAutoPin('peer screen gone');
     }
     routeRemoteStreams();
   });

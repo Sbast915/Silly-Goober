@@ -297,7 +297,12 @@ body {
 /* Your own preview is mirrored, like looking in a mirror - raising your
    right hand should move the hand on the right. The remote video is NOT
    mirrored: that is what the other person's camera actually saw. */
-#local-video { transform: scaleX(-1); }
+/* Mirror the local preview only when the front (user-facing) camera is
+   live; the rear camera must not be mirrored (text would look reversed),
+   and the remote side never receives a mirrored image either (we send the
+   raw track, the mirror is a CSS-only effect). The class is managed by
+   applyMirrorForTrack(). */
+.dc-tile-local.dc-mirror #local-video { transform: scaleX(-1); }
 
 /* Voice-activity ring: only while that person is actually speaking */
 .dc-tile.dc-speaking {
@@ -611,6 +616,283 @@ body {
   user-select: none;
 }
 .dc-ring-hint:hover { background: #2b2d31; }
+
+/* ---------- Unified tile control row (top-right of every tile) ----------
+   One container, N buttons; what's there depends on the tile - local gets
+   the Switch-camera button, every tile gets Pin, Fullscreen, Expand/Shrink.
+   44px touch target on every button, keyboard-focusable, Discord-dark. */
+.dc-tile-controls {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 6px;
+  z-index: 3;
+  pointer-events: none;      /* each button opts back in */
+}
+.dc-tile-btn {
+  pointer-events: auto;
+  width: 44px; height: 44px;
+  min-width: 44px;           /* mobile touch target */
+  border-radius: 10px;
+  background: rgba(0,0,0,0.6);
+  color: #dbdee1;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 120ms, transform 100ms;
+  -webkit-tap-highlight-color: transparent;
+}
+.dc-tile-btn:hover { background: rgba(0,0,0,0.8); }
+.dc-tile-btn:active { transform: scale(0.92); }
+.dc-tile-btn:focus-visible { outline: 2px solid #5865f2; outline-offset: 2px; }
+.dc-tile-btn[hidden] { display: none !important; }
+.dc-tile-btn.is-busy { opacity: 0.5; pointer-events: none; }
+.dc-tile-btn.dc-tile-pin.is-pinned { background: #5865f2; color: #fff; }
+.dc-tile-btn.dc-tile-pin.is-pinned:hover { background: #4752c4; }
+
+/* The old fullscreen / expand / shrink selectors still exist but get the
+   unified look from .dc-tile-btn. The .dc-tile-fs size overrides from the
+   earlier commit lose on specificity to the newer class selectors.
+   Zeroing them here keeps the row visually consistent. */
+.dc-tile-controls .dc-tile-fs,
+.dc-tile-controls .dc-tile-expand,
+.dc-tile-controls .dc-tile-shrink {
+  position: static;          /* defeats the old top/right absolute */
+  width: 44px;
+  height: 44px;
+  background: rgba(0,0,0,0.6);
+}
+.dc-tile-controls .dc-tile-fs:hover,
+.dc-tile-controls .dc-tile-expand:hover,
+.dc-tile-controls .dc-tile-shrink:hover { background: rgba(0,0,0,0.8); }
+
+/* ---------- Tile toast ---------- */
+.dc-tile-toast {
+  position: absolute;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #232428;
+  color: #dbdee1;
+  font-size: 13px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+  z-index: 24;
+  pointer-events: none;
+}
+
+/* ---------- Resize handles on secondary tiles ----------
+   Only visible when the tile is a secondary (floating) one. touch-action is
+   scoped to the handles themselves so the stage behind them keeps its own
+   touch behavior. */
+.dc-tile-resize { display: none; }
+.dc-tile.dc-floating .dc-tile-resize {
+  display: block;
+  position: absolute;
+  z-index: 2;
+  touch-action: none;
+}
+.dc-tile.dc-floating .dc-tile-resize[data-resize="br"] {
+  right: 0; bottom: 0;
+  width: 22px; height: 22px;
+  cursor: nwse-resize;
+  color: rgba(255,255,255,0.75);
+  display: flex; align-items: flex-end; justify-content: flex-end;
+  padding: 2px;
+}
+.dc-tile.dc-floating .dc-tile-resize[data-resize="e"] {
+  right: 0; top: 50%; transform: translateY(-50%);
+  width: 10px; height: 44px;
+  cursor: ew-resize;
+}
+.dc-tile.dc-floating .dc-tile-resize[data-resize="s"] {
+  bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 44px; height: 10px;
+  cursor: ns-resize;
+}
+/* On phones (coarse pointer) east/south edge handles would get in the way
+   of a video grab - leave only the bottom-right corner. */
+@media (hover: none) and (pointer: coarse) {
+  .dc-tile.dc-floating .dc-tile-resize[data-resize="e"],
+  .dc-tile.dc-floating .dc-tile-resize[data-resize="s"] { display: none; }
+}
+
+/* ---------- Floating secondary tile ----------
+   A tile that is currently a secondary. Positioned absolutely inside the
+   stage, draggable, resizable. Overrides the grid placement. */
+.dc-stage.dc-has-focus .dc-tile.dc-floating {
+  position: absolute;
+  width: 220px;
+  min-width: 96px; min-height: 96px;
+  max-width: 100%;
+  max-height: 100%;
+  z-index: 10;
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(0,0,0,0.55);
+  overflow: hidden;
+}
+.dc-stage.dc-has-focus .dc-tile.dc-floating.is-front { z-index: 20; }
+
+/* ---------- Split-button mic/speaker in the control bar ---------- */
+.dc-ctrl-split {
+  display: inline-flex;
+  align-items: center;
+}
+.dc-ctrl-split-main {
+  border-radius: 999px 0 0 999px;
+  margin-right: 0;
+}
+.dc-ctrl-split-chevron {
+  border-radius: 0 999px 999px 0;
+  width: 26px !important;
+  min-width: 26px;
+  margin-left: 1px;
+  padding: 0;
+}
+@media (hover: none) and (pointer: coarse) {
+  .dc-ctrl-split-chevron { width: 32px !important; min-width: 32px; }
+}
+
+/* ---------- Input / Output popover menus ---------- */
+.dc-device-menu {
+  position: fixed;
+  z-index: 60;
+  min-width: 240px;
+  max-width: calc(100vw - 16px);
+  background: #232428;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  box-shadow: 0 10px 32px rgba(0,0,0,0.5);
+  padding: 8px;
+  color: #dbdee1;
+  font-size: 14px;
+}
+.dc-device-menu-title {
+  font-size: 12px;
+  text-transform: uppercase;
+  color: #949ba4;
+  padding: 4px 8px;
+  letter-spacing: 0.04em;
+}
+.dc-device-menu-list { display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
+.dc-device-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: transparent;
+  color: #dbdee1;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  font: inherit;
+}
+.dc-device-menu-item:hover { background: rgba(255,255,255,0.06); }
+.dc-device-menu-item:focus-visible { outline: 2px solid #5865f2; outline-offset: 1px; }
+.dc-device-menu-item .dc-device-menu-tick { opacity: 0; width: 14px; }
+.dc-device-menu-item.is-current .dc-device-menu-tick { opacity: 1; color: #23a559; }
+.dc-device-menu-item .dc-device-menu-name {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dc-device-menu-empty { color: #949ba4; padding: 10px; font-size: 13px; }
+.dc-device-menu-note {
+  margin: 6px 8px 2px;
+  color: #949ba4;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.dc-device-menu-meter {
+  display: flex; align-items: center; gap: 8px;
+  margin: 8px 6px 2px;
+}
+.dc-device-menu-meter-label {
+  font-size: 12px; text-transform: uppercase; color: #949ba4;
+  letter-spacing: 0.04em;
+}
+.dc-device-meter-bar {
+  flex: 1 1 auto;
+  height: 6px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.dc-device-meter-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #23a559 0%, #faa61a 70%, #ed4245 100%);
+  transition: width 60ms linear;
+}
+.dc-device-menu-vol {
+  display: flex; align-items: center; gap: 8px;
+  margin: 8px 6px 2px;
+}
+.dc-device-menu-vol-label {
+  font-size: 12px; text-transform: uppercase; color: #949ba4;
+  letter-spacing: 0.04em;
+}
+.dc-device-menu-vol input[type="range"] { flex: 1 1 auto; }
+
+/* ---------- Settings "action" button (Reset layout) ---------- */
+.dc-setting-row-action { padding: 10px 14px; }
+.dc-setting-button {
+  width: 100%;
+  background: rgba(255,255,255,0.06);
+  color: #dbdee1;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 6px;
+  padding: 8px 10px;
+  cursor: pointer;
+  font: inherit;
+}
+.dc-setting-button:hover { background: rgba(255,255,255,0.1); }
+
+/* ---------- "Show other tiles" toggle, shown only in fullscreen ----------
+   .dc-stage sits inside the fullscreen element; this button lives at the
+   top-right of the stage and is hidden by default. */
+.dc-fs-show-tiles-btn { display: none; }
+.dc-stage.dc-fs-stage .dc-fs-show-tiles-btn {
+  display: inline-flex;
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 25;
+  background: rgba(0,0,0,0.6);
+  color: #dbdee1;
+  border: 0;
+  border-radius: 999px;
+  padding: 8px 14px 8px 10px;
+  gap: 6px;
+  align-items: center;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+}
+.dc-stage.dc-fs-stage .dc-fs-show-tiles-btn:hover { background: rgba(0,0,0,0.8); }
+
+/* When the stage is fullscreen (real or pseudo), fill the screen.
+   Pseudo-fullscreen fallback for iOS Safari uses the same look. */
+.dc-stage.dc-fs-pseudo {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999 !important;
+  background: #000;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+/* While fullscreen, the floating tiles stay visible only when
+   dc-fs-show-others is on the stage; dc-fs-hide-others collapses them. */
+.dc-stage.dc-fs-stage.dc-fs-hide-others .dc-tile.dc-floating { display: none; }
+.dc-stage.dc-fs-stage .dc-tile.dc-pinned { border-radius: 0; }
 
 /* ---- Hide raw audio elements ---- */
 #workspace-view audio { display: none; }
