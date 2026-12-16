@@ -140,6 +140,21 @@
     '    <label for="autopip-toggle">Float on tab switch</label>' +
     '    <input type="checkbox" id="autopip-toggle" />' +
     '  </div>' +
+    // Ringtone row - deliberately labelled with generic words only; no
+    // mention of calls, phones or the real app, in case the row is
+    // seen briefly by someone over the shoulder.
+    '  <div class="dc-setting-row">' +
+    '    <label for="ring-mode">Alerts</label>' +
+    '    <select id="ring-mode">' +
+    '      <option value="sound">Sound</option>' +
+    '      <option value="vibrate">Vibrate only</option>' +
+    '      <option value="silent">Silent</option>' +
+    '    </select>' +
+    '  </div>' +
+    '  <div class="dc-setting-row" id="ring-volume-row">' +
+    '    <label for="ring-volume">Alert volume</label>' +
+    '    <input type="range" id="ring-volume" min="0" max="100" step="5" />' +
+    '  </div>' +
     '</div>' +
 
     '<div class="dc-bar-reveal-zone" id="bar-reveal-zone"></div>' +
@@ -205,8 +220,17 @@
     '      <button class="dc-ctrl-btn dc-ctrl-danger" id="decline-btn" title="Decline">' + ICONS.hangup + '</button>' +
     '      <button class="dc-ctrl-btn dc-ctrl-accept" id="accept-btn" title="Accept">' + ICONS.call + '</button>' +
     '    </div>' +
+    // One-tap mute reachable without hunting through settings. Stays visible
+    // during the ringing state and goes away once the overlay hides. "Silent"
+    // / "Silence" is deliberately generic to match the Alerts row above.
+    '    <button type="button" class="dc-incoming-silence" id="silence-btn" title="Silence">Silence</button>' +
     '  </div>' +
-    '</div>';
+    '</div>' +
+    // Small unobtrusive hint when the AudioContext is stuck in "suspended"
+    // (browsers\' autoplay policy after a page reload with no gesture). One
+    // tap anywhere on the hint resumes the context. Positioned near the
+    // status pill so it never overlaps the call controls.
+    '<div class="dc-ring-hint" id="ring-hint" hidden role="button" tabindex="0">Tap to enable sound</div>';
 
   var remoteVideo = document.getElementById('remote-video');
   var remoteAudio = document.getElementById('remote-audio');
@@ -2644,6 +2668,365 @@
     };
   }
   // ---------- end floating mini call window ----------
+
+  // ---------- Ring sounds (ringback + ringtone) ----------
+  //
+  // One shared AudioContext for the whole room. It is only ever created
+  // inside this workspace IIFE, which only loads AFTER the real passphrase
+  // check has succeeded - so it is impossible for any ring audio to be
+  // heard on the cover / notes page or on any decoy screen. Nothing leaves
+  // the room either: no network requests, no external files, no hotlinks.
+  //
+  // Both patterns are synthesised: ringback is a soft two-sine tone around
+  // 440/480 Hz (1.5 s on / 3 s off) and ringtone is a short two-note chime
+  // (~1 s on / 2 s off). They are clearly different by design - caller and
+  // callee hear different things so each knows whose side they are on.
+  //
+  // The previous "constant faint beep" bug came from an oscillator left
+  // running at a nonzero gain after its cycle ended. The teardown here is
+  // paranoid on purpose: stopRing() cancels the loop timer, calls stop()
+  // and disconnect() on every known oscillator and gain node, zeros any
+  // residual vibration, and suspends the shared context so no node can keep
+  // producing audible output. A 45 s hard safety and a pagehide hook stop
+  // the ring even if every other code path fails.
+  var ringCtx = null;
+  var ringMaster = null;
+  var ringOscillators = [];        // live oscillators + their per-note gains
+  var ringCycleTimer = 0;
+  var ringSafetyTimer = 0;
+  var activeRing = null;           // 'ringback' | 'ringtone' | null
+  var ringEnableArmed = false;     // true once a resume listener is waiting
+
+  var RING_PREF_KEY   = 'notes.ring.pref';
+  var RING_VOLUME_KEY = 'notes.ring.volume';
+  var ringPref = 'sound';          // 'sound' | 'vibrate' | 'silent'
+  var ringVolume = 0.35;           // 0..1, default "low-medium"
+
+  try { ringPref   = localStorage.getItem(RING_PREF_KEY)   || ringPref;   } catch (e) {}
+  try {
+    var saved = parseFloat(localStorage.getItem(RING_VOLUME_KEY));
+    if (!isNaN(saved) && saved >= 0 && saved <= 1) ringVolume = saved;
+  } catch (e) {}
+  if (ringPref !== 'sound' && ringPref !== 'vibrate' && ringPref !== 'silent') ringPref = 'sound';
+
+  var ringHintEl = document.getElementById('ring-hint');
+  var silenceBtn = document.getElementById('silence-btn');
+  var ringModeSel = document.getElementById('ring-mode');
+  var ringVolumeInput = document.getElementById('ring-volume');
+  var ringVolumeRow = document.getElementById('ring-volume-row');
+
+  function syncRingUi() {
+    if (ringModeSel) ringModeSel.value = ringPref;
+    if (ringVolumeInput) ringVolumeInput.value = Math.round(ringVolume * 100);
+    if (ringVolumeRow) ringVolumeRow.hidden = (ringPref !== 'sound');
+    applyMasterVolume();
+  }
+  function applyMasterVolume() {
+    if (ringMaster) {
+      try { ringMaster.gain.value = ringPref === 'sound' ? ringVolume : 0; } catch (e) {}
+    }
+  }
+  syncRingUi();
+
+  if (ringModeSel) ringModeSel.addEventListener('change', function () {
+    ringPref = ringModeSel.value || 'sound';
+    try { localStorage.setItem(RING_PREF_KEY, ringPref); } catch (e) {}
+    log('ring pref ->', ringPref);
+    syncRingUi();
+    if (ringPref === 'silent') stopRing('pref set to silent');
+  });
+  if (ringVolumeInput) ringVolumeInput.addEventListener('input', function () {
+    var v = parseInt(ringVolumeInput.value, 10);
+    if (isNaN(v)) return;
+    ringVolume = Math.max(0, Math.min(1, v / 100));
+    try { localStorage.setItem(RING_VOLUME_KEY, String(ringVolume)); } catch (e) {}
+    applyMasterVolume();
+  });
+
+  if (silenceBtn) silenceBtn.addEventListener('click', function (ev) {
+    ev.stopPropagation();
+    stopRing('silence button');
+  });
+
+  if (ringHintEl) {
+    var dismissHint = function () { enableAudio('hint tap'); };
+    ringHintEl.addEventListener('click', dismissHint);
+    ringHintEl.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dismissHint(); }
+    });
+  }
+
+  function showHint() { if (ringHintEl) ringHintEl.hidden = false; }
+  function hideHint() { if (ringHintEl) ringHintEl.hidden = true; }
+
+  function ensureCtx() {
+    if (ringCtx) return ringCtx;
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    try { ringCtx = new Ctx(); } catch (e) { log('ring ctx create failed', e && e.message); return null; }
+    ringMaster = ringCtx.createGain();
+    ringMaster.gain.value = ringPref === 'sound' ? ringVolume : 0;
+    ringMaster.connect(ringCtx.destination);
+    return ringCtx;
+  }
+
+  // enableAudio returns true when the context is RUNNING. If the autoplay
+  // policy holds it in "suspended" and we have no gesture to pin to, the
+  // hint is shown and future ring calls will no-op until the user taps it.
+  function enableAudio(source) {
+    var ctx = ensureCtx();
+    if (!ctx) return false;
+    if (ctx.state === 'running') { hideHint(); return true; }
+    try {
+      var p = ctx.resume();
+      if (p && typeof p.then === 'function') {
+        p.then(function () {
+          if (ctx.state === 'running') {
+            hideHint();
+            log('ring ctx resumed from', source);
+            if (activeRing === 'ringback') playRingbackCycle();
+            else if (activeRing === 'ringtone') playRingtoneCycle();
+          }
+        }).catch(function (err) {
+          log('ring ctx resume rejected from', source, err && err.name);
+        });
+      }
+    } catch (e) {}
+    if (ctx.state === 'running') { hideHint(); return true; }
+    if (!ringEnableArmed) {
+      // Arm a one-shot resume on the very next user gesture. Covers the case
+      // where the hint is not visible (we only show it on actual ring start)
+      // but the user still needs to tap once post-reload.
+      ringEnableArmed = true;
+      var onGesture = function () {
+        ringEnableArmed = false;
+        document.removeEventListener('pointerdown', onGesture, true);
+        document.removeEventListener('keydown', onGesture, true);
+        enableAudio('gesture');
+      };
+      document.addEventListener('pointerdown', onGesture, true);
+      document.addEventListener('keydown', onGesture, true);
+    }
+    return false;
+  }
+
+  function stopAllOscillators() {
+    // Snapshot - onended callbacks may mutate ringOscillators as we walk.
+    var list = ringOscillators.slice();
+    ringOscillators = [];
+    for (var i = 0; i < list.length; i++) {
+      var entry = list[i];
+      try { entry.osc.stop(); } catch (e) {}
+      try { entry.osc.disconnect(); } catch (e) {}
+      try { if (entry.gain) entry.gain.disconnect(); } catch (e) {}
+    }
+  }
+
+  function suspendIfIdle(why) {
+    if (activeRing) return;             // still ringing; leave running
+    if (!ringCtx) return;
+    if (ringCtx.state !== 'running') return;
+    try { ringCtx.suspend().catch(function () {}); } catch (e) {}
+    log('ring ctx suspended (' + (why || 'idle') + ')');
+  }
+
+  function stopRing(reason) {
+    var wasActive = activeRing;
+    activeRing = null;
+    if (ringCycleTimer)  { clearTimeout(ringCycleTimer);  ringCycleTimer = 0; }
+    if (ringSafetyTimer) { clearTimeout(ringSafetyTimer); ringSafetyTimer = 0; }
+    stopAllOscillators();
+    try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {}
+    hideHint();
+    if (wasActive) log('ring stop reason=' + (reason || 'unknown') + ' was=' + wasActive);
+    suspendIfIdle('after stop');
+  }
+
+  function armSafety() {
+    if (ringSafetyTimer) clearTimeout(ringSafetyTimer);
+    ringSafetyTimer = setTimeout(function () {
+      ringSafetyTimer = 0;
+      log('ring safety timeout fired after 45s');
+      stopRing('45s safety');
+    }, 45000);
+  }
+
+  // Build one oscillator wrapped in its own gain envelope so start/stop
+  // never produce audible clicks. Register in ringOscillators so stopRing
+  // can tear them down. The onended callback cleans up on natural end.
+  function playTone(freqHz, startAt, duration, peakGain) {
+    var ctx = ringCtx;
+    var osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = freqHz;
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0, startAt);
+    g.gain.linearRampToValueAtTime(peakGain, startAt + 0.03);
+    g.gain.setValueAtTime(peakGain, startAt + duration - 0.05);
+    g.gain.linearRampToValueAtTime(0, startAt + duration);
+    osc.connect(g);
+    g.connect(ringMaster);
+    var entry = { osc: osc, gain: g };
+    ringOscillators.push(entry);
+    osc.onended = function () {
+      try { osc.disconnect(); } catch (e) {}
+      try { g.disconnect(); } catch (e) {}
+      var idx = ringOscillators.indexOf(entry);
+      if (idx >= 0) ringOscillators.splice(idx, 1);
+      // If this was the last oscillator and nothing else is scheduled,
+      // suspend. The cycle timers below re-resume when the next pulse fires.
+      if (ringOscillators.length === 0 && !ringCycleTimer && !activeRing) {
+        suspendIfIdle('all oscillators ended');
+      }
+    };
+    osc.start(startAt);
+    osc.stop(startAt + duration);
+  }
+
+  // ----- Ringback: soft two-tone pulse, 1.5 s on / 3 s off -----
+  function playRingbackCycle() {
+    if (activeRing !== 'ringback') return;
+    var ctx = ringCtx;
+    if (!ctx || ctx.state !== 'running') return;        // waits for enableAudio
+    var now = ctx.currentTime;
+    var dur = 1.5;
+    playTone(440, now, dur, 0.5);
+    playTone(480, now, dur, 0.5);
+    // Next pulse 4.5 s later (1.5 s tone + 3 s silence).
+    ringCycleTimer = setTimeout(function () {
+      ringCycleTimer = 0;
+      if (activeRing === 'ringback') playRingbackCycle();
+    }, 4500);
+  }
+
+  // ----- Ringtone: two-note chime G5 -> E5, ~1 s on / 2 s off -----
+  function playRingtoneCycle() {
+    if (activeRing !== 'ringtone') return;
+    var ctx = ringCtx;
+    if (!ctx || ctx.state !== 'running') return;
+    var now = ctx.currentTime;
+    playTone(784, now,        0.45, 0.55);               // G5
+    playTone(659, now + 0.45, 0.55, 0.55);               // E5
+    // Vibration pattern aligned to the audible chime (phones ignore it on desktop).
+    try { if (navigator.vibrate && ringPref !== 'silent') navigator.vibrate([300, 150, 400]); } catch (e) {}
+    ringCycleTimer = setTimeout(function () {
+      ringCycleTimer = 0;
+      if (activeRing === 'ringtone') playRingtoneCycle();
+    }, 3000);
+  }
+
+  function startRingback() {
+    if (ringPref === 'silent') return;
+    if (activeRing === 'ringback') return;
+    stopRing('switch to ringback');
+    activeRing = 'ringback';
+    armSafety();
+    var ok = enableAudio('startRingback');
+    if (ok && ringPref === 'sound') playRingbackCycle();
+    else if (!ok && ringPref === 'sound') showHint();
+    // Ringback is caller-side; peer isn't audible yet. No vibration either -
+    // the caller already knows they just started the call.
+  }
+
+  function startRingtone() {
+    if (ringPref === 'silent') {
+      // Vibrate-only still fires in "silent" when the attribute says silent?
+      // No. Silent means silent. Explicit mute = no vibration too.
+      return;
+    }
+    if (activeRing === 'ringtone') return;
+    stopRing('switch to ringtone');
+    activeRing = 'ringtone';
+    armSafety();
+    // Even in vibrate-only mode we try to resume the context so cycle timers
+    // can still drive the vibration pattern.
+    var ok = enableAudio('startRingtone');
+    if (ringPref === 'vibrate') {
+      try { if (navigator.vibrate) navigator.vibrate([300, 150, 400]); } catch (e) {}
+      // Keep looping vibration; audio path simply plays into a 0 master gain.
+      if (ok) playRingtoneCycle();
+      return;
+    }
+    if (ok) playRingtoneCycle();
+    else    showHint();
+  }
+
+  // Small 100 ms blip for "call came in while in-call" - audible but not an
+  // actual ring. Routed through the same ctx/master so volume + mode apply.
+  function playBlip() {
+    if (ringPref === 'silent') return;
+    if (ringPref === 'vibrate') { try { if (navigator.vibrate) navigator.vibrate(120); } catch (e) {} return; }
+    if (!enableAudio('blip')) return;
+    var ctx = ringCtx, now = ctx.currentTime;
+    playTone(600, now, 0.11, 0.25);
+    // Suspend soon after the blip finishes.
+    setTimeout(function () { suspendIfIdle('after blip'); }, 300);
+  }
+
+  // Hook into every callState transition. This wraps the already-patched
+  // setCallState from the PiP block, so both features chain cleanly.
+  var _ringPrevSetCallState = setCallState;
+  setCallState = function (nextState) {
+    var prev = callState;
+    _ringPrevSetCallState(nextState);
+    if (prev === nextState) return;
+    // Any transition out of a ringing state silences the ring, whatever
+    // caused the transition (accept, decline, cancel, peer-left, call-end,
+    // disconnect-triggered reconnect, in-call, back to idle, anything).
+    if (prev === 'calling' || prev === 'ringing') stopRing('leaving ' + prev + ' -> ' + nextState);
+    if (nextState === 'calling') startRingback();
+    if (nextState === 'ringing') startRingtone();
+    if (nextState === 'in-call') stopRing('entered in-call');
+  };
+
+  // Defensive stops - some code paths tear the call down WITHOUT routing
+  // through setCallState (socket drop, server eviction, page unload).
+  socket.on('disconnect',       function () { stopRing('socket disconnect'); });
+  socket.on('session-replaced', function () { stopRing('session replaced'); });
+  window.addEventListener('pagehide', function () { stopRing('page unload'); });
+  window.addEventListener('beforeunload', function () { stopRing('before unload'); });
+
+  // In-call overlap: a call-request while we are already in a call is
+  // ignored by the main handler above. Socket.IO delivers to EVERY listener,
+  // so this parallel one fires alongside without touching that logic - it
+  // just adds a quiet blip so I know someone tried to reach me.
+  socket.on('call-request', function () {
+    if (callState === 'in-call') playBlip();
+  });
+
+  // Opt-in test hook - gated by the same flag the PiP block uses so the
+  // production bundle never exposes anything.
+  if (typeof window !== 'undefined' && window.__NOTES_TEST_HOOKS === true) {
+    window.__NOTES_RING = {
+      startRingback: startRingback,
+      startRingtone: startRingtone,
+      stopRing: stopRing,
+      playBlip: playBlip,
+      state: function () {
+        return {
+          activeRing: activeRing,
+          ctxState: ringCtx ? ringCtx.state : null,
+          oscillatorCount: ringOscillators.length,
+          pref: ringPref,
+          volume: ringVolume,
+          cycleTimer: !!ringCycleTimer,
+          safetyTimer: !!ringSafetyTimer,
+          hintVisible: ringHintEl ? !ringHintEl.hidden : null,
+          masterGain: ringMaster ? ringMaster.gain.value : null
+        };
+      },
+      setPrefForTest: function (p) {
+        ringPref = p;
+        syncRingUi();
+        if (p === 'silent') stopRing('pref=silent');
+      },
+      setVolumeForTest: function (v) {
+        ringVolume = Math.max(0, Math.min(1, v));
+        applyMasterVolume();
+      }
+    };
+  }
+  // ---------- end ring sounds ----------
 
   // ---------- Video fit mode (cover / contain / fill) ----------
   var FIT_KEY = 'notes.view.fit';

@@ -575,6 +575,42 @@ body {
   gap: 24px;
   margin-top: 4px;
 }
+/* One-tap mute reachable from the incoming-call card. Styled as a small
+   text link rather than another red button so it never gets mistaken for
+   Decline in a rush to pick up. */
+.dc-incoming-silence {
+  margin-top: 8px;
+  background: none;
+  border: 0;
+  color: #949ba4;
+  font-size: 13px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.dc-incoming-silence:hover { color: #dbdee1; background: rgba(255,255,255,0.06); }
+
+/* "Tap to enable sound" hint when the AudioContext is held in suspended by
+   the browser's autoplay policy. Visible only while a ring is actually
+   trying to play, dismissed on first tap. Positioned bottom-center above
+   the control bar so it never covers the video stage. */
+.dc-ring-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 96px;
+  transform: translateX(-50%);
+  background: #232428;
+  color: #dbdee1;
+  font-size: 13px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.08);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.45);
+  z-index: 25;
+  cursor: pointer;
+  user-select: none;
+}
+.dc-ring-hint:hover { background: #2b2d31; }
 
 /* ---- Hide raw audio elements ---- */
 #workspace-view audio { display: none; }
